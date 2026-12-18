@@ -22,7 +22,8 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 ## Scripts
 
 - `npm run dev` — start the local Next.js development server
-- `npm run build` — create a Next.js production build
+- `npm run build` — build the Next.js app and OpenNext Cloudflare Workers bundle
+- `npm run build:next` — run `next build` only
 - `npm run preview` — build and preview locally on Cloudflare Workers (`workerd`)
 - `npm run deploy` — build and deploy to Cloudflare Workers
 - `npm run upload` — build and upload a new Worker version without deploying
