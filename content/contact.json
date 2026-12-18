@@ -1,0 +1,26 @@
+{
+  "meta": {
+    "title": "Contact Us | Stellar Science",
+    "description": "Get in touch with Karl Grice at Stellar Science to book Flinders Ranges stargazing, school astronomy camps, High Altitude Ballooning, or winery events."
+  },
+  "eyebrow": "Direct Line to the Observatory",
+  "heading": "Contact Us",
+  "formHeading": "Send Message",
+  "helpHeading": "Let us help!",
+  "helpParagraphs": [
+    "Drop me a line here or on the email or telephone number below. Let us know what date and package you are looking for, and the numbers in your party.",
+    "Look forward to hearing from you."
+  ],
+  "inPersonHeading": "Better yet, see us in person!",
+  "inPersonCopy": "We love our customers, so feel free to arrange a visit — just give us a ring on the number above.",
+  "inquiryTypes": [
+    "Flinders Stargazing Booking",
+    "School Astronomy Programme",
+    "School Camp Activities",
+    "Junior School Incursion",
+    "High Altitude Ballooning (HAB)",
+    "Winery / Hospitality Stargazing",
+    "Rocket Cars",
+    "General Enquiry"
+  ]
+}

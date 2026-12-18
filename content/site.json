@@ -1,0 +1,64 @@
+{
+  "brandName": "Stellar Science",
+  "tagline": "Stargazing and Science",
+  "description": "Stellar Science offers an amazing experience observing the night sky and science experiences on camps across South Australia and the Flinders Ranges.",
+  "location": "South Australia, Australia",
+  "observatoryBase": {
+    "name": "Skytrek Willow Springs"
+  },
+  "contact": {
+    "phoneDisplay": "+61 429 720 066",
+    "phoneHref": "tel:+61429720066",
+    "email": "karlgrice@stellarscience.org",
+    "whatsappUrl": "https://wa.me/61429720066",
+    "whatsappLabel": "Message us on WhatsApp"
+  },
+  "social": {
+    "facebook": "https://www.facebook.com/110097011315526",
+    "instagram": "https://www.instagram.com/stellar_science_aus"
+  },
+  "seasonalNotice": {
+    "active": true,
+    "heading": "CLOSED FOR SUMMER",
+    "message": "Sorry, we are closed for the summer months. We will return when the nights are longer and the days are cooler. We return on the 5th March 2027. Looking forward to seeing you then!"
+  },
+  "navigation": [
+    {
+      "label": "Flinders Stargazing",
+      "href": "/flinders-stargazing",
+      "children": [
+        { "label": "Overview", "href": "/flinders-stargazing" },
+        { "label": "Packages & Pricing", "href": "/more-information" },
+        { "label": "Monthly Constellation", "href": "/monthly-constellation" },
+        { "label": "Untamed Escapes", "href": "/untamed-escapes" },
+        { "label": "FAQs", "href": "/faqs" }
+      ]
+    },
+    {
+      "label": "Schools & Camps",
+      "href": "/services",
+      "children": [
+        { "label": "All Services", "href": "/services" },
+        { "label": "Astronomy Programmes", "href": "/astronomy" },
+        { "label": "Camp Activities", "href": "/camp-activities" },
+        { "label": "Junior School", "href": "/junior-school" },
+        { "label": "High Altitude Ballooning", "href": "/hab" }
+      ]
+    },
+    {
+      "label": "Hospitality",
+      "href": "/hospitality"
+    },
+    {
+      "label": "Gallery",
+      "href": "/photo-gallery"
+    },
+    {
+      "label": "Contact",
+      "href": "/contact-us"
+    }
+  ],
+  "footer": {
+    "copyright": "Copyright © 2026 Stellar Science - All Rights Reserved."
+  }
+}

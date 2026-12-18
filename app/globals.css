@@ -1,26 +1,109 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --cosmos-bg: #02040a;
+  --cosmos-surface: rgba(8, 13, 25, 0.72);
+  --cosmos-surface-strong: rgba(11, 18, 34, 0.88);
+  --cosmos-border: rgba(148, 184, 255, 0.16);
+  --cosmos-border-strong: rgba(148, 184, 255, 0.34);
+  --cosmos-fg: #f3f6ff;
+  --cosmos-muted: #98a8c7;
+  --cosmos-accent: #74c5ff;
+  --cosmos-accent-warm: #f5ba68;
+  --cosmos-glow: rgba(116, 197, 255, 0.22);
+}
+
+/* Authentic Astronomer's Red-Light Mode — preserves night-sky dark adaptation */
+html[data-night-vision="true"] {
+  --cosmos-bg: #080102;
+  --cosmos-surface: rgba(24, 5, 6, 0.8);
+  --cosmos-surface-strong: rgba(34, 6, 8, 0.92);
+  --cosmos-border: rgba(255, 76, 66, 0.24);
+  --cosmos-border-strong: rgba(255, 92, 82, 0.48);
+  --cosmos-fg: #ffcbc6;
+  --cosmos-muted: #c97a74;
+  --cosmos-accent: #ff564a;
+  --cosmos-accent-warm: #ff8266;
+  --cosmos-glow: rgba(255, 72, 60, 0.28);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--cosmos-bg);
+  --color-foreground: var(--cosmos-fg);
+  --color-surface: var(--cosmos-surface);
+  --color-surface-strong: var(--cosmos-surface-strong);
+  --color-border: var(--cosmos-border);
+  --color-border-strong: var(--cosmos-border-strong);
+  --color-muted: var(--cosmos-muted);
+  --color-accent: var(--cosmos-accent);
+  --color-accent-warm: var(--cosmos-accent-warm);
+  --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-instrument-serif), Georgia, serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    background-color: var(--cosmos-bg);
+    color: var(--cosmos-fg);
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--cosmos-bg);
+    color: var(--cosmos-fg);
+    overflow-x: clip;
+  }
+
+  img,
+  iframe.rezdy {
+    transition: filter 400ms ease;
+  }
+
+  html[data-night-vision="true"] img,
+  html[data-night-vision="true"] iframe.rezdy {
+    filter: sepia(100%) hue-rotate(-52deg) saturate(260%) brightness(0.72) contrast(1.08);
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--cosmos-accent) 32%, transparent);
+    color: #ffffff;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  /* Glassmorphic Observatory Surfaces */
+  .observatory-panel {
+    background: var(--cosmos-surface);
+    border: 1px solid var(--cosmos-border);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+
+  .observatory-panel-strong {
+    background: var(--cosmos-surface-strong);
+    border: 1px solid var(--cosmos-border);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+  }
+}
+
+/* Native React 19.3 View Transitions */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 280ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0ms;
+  }
 }

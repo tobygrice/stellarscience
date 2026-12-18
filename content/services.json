@@ -1,0 +1,61 @@
+{
+  "meta": {
+    "title": "Our Services | Stellar Science",
+    "description": "Astronomy programmes, High Altitude Ballooning, Rocket Cars, Science Incursions, and Camp Shows for South Australian schools."
+  },
+  "eyebrow": "STEM Education & Experiences",
+  "heading": "Our Services",
+  "items": [
+    {
+      "id": "astronomy",
+      "title": "Astronomy Programmes",
+      "paragraphs": [
+        "Bring the night sky alive for your students and give your students a camp night they will always remember."
+      ],
+      "ctaLabel": "Find out more",
+      "href": "/astronomy",
+      "image": "/images/astronomy-telescope-size.jpg"
+    },
+    {
+      "id": "hab",
+      "title": "High Altitude Ballooning",
+      "paragraphs": [
+        "For a really incredible interactive science experience, that results in brilliant pictures of the earth from the outer reaches of our atmosphere, we can run a High Altitude Balloon Experience!"
+      ],
+      "ctaLabel": "Find out more",
+      "href": "/hab",
+      "image": "/images/hab-balloon.png"
+    },
+    {
+      "id": "rocket-cars",
+      "title": "Rocket Cars",
+      "paragraphs": [
+        "Getting out of the Lab for experimenting is great!",
+        "Getting out of the lab and setting off rocket cars is beyond awesome!!"
+      ],
+      "ctaLabel": "Enquire about Rocket Cars",
+      "href": "/contact-us?topic=Rocket%20Cars",
+      "image": "/images/camp-flare.jpg"
+    },
+    {
+      "id": "science-incursions",
+      "title": "Science Incursions",
+      "paragraphs": [
+        "Excite your students about science again with our range of shows aimed at years 5 through to 10. We have some seriously exciting demonstrations, including hypersonic ping-pong balls that break the sound barrier with an ear shattering bang, extracting liquid oxygen from the air, and lots and lots of explosions, smoke and lights."
+      ],
+      "ctaLabel": "Find out more",
+      "href": "/junior-school",
+      "image": "/images/junior-elephant-toothpaste.jpg"
+    },
+    {
+      "id": "camp-shows",
+      "title": "Camp Shows",
+      "paragraphs": [
+        "For those evenings on camp where staff need some time to set up. Or perhaps you wish to focus on a particular area of science, we will tailor amazing camp shows for the groups. We fit these shows or experiences into your timetable whether it is throughout the day or after the sun has gone down."
+      ],
+      "ctaLabel": "Explore Camp Activities",
+      "href": "/camp-activities",
+      "image": "/images/camp-arc-light.jpg"
+    }
+  ]
+}

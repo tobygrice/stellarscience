@@ -1,0 +1,147 @@
+{
+  "meta": {
+    "title": "Monthly Constellation Guide | Stellar Science",
+    "description": "Explore monthly Southern Hemisphere constellations with interactive star charts and downloadable PDF guides from Stellar Science."
+  },
+  "eyebrow": "Southern Hemisphere Sky Atlas",
+  "heading": "Monthly Constellation",
+  "intro": "Explore our monthly constellation guides for South Australian skies. Hover or tap individual stars in the interactive charts below to inspect their apparent magnitude, or download Karl's printable PDF guide.",
+  "items": [
+    {
+      "id": "scorpius",
+      "month": "October",
+      "name": "Scorpius - The Scorpion",
+      "abbreviation": "Sco",
+      "brightestStar": "Antares (α Sco)",
+      "ra": "16h 53m",
+      "dec": "-30° 44'",
+      "pdfHref": "/constellations/scorpius-october.pdf",
+      "pdfLabel": "Download PDF",
+      "stars": [
+        { "id": "graffias", "name": "Acrab (β Sco)", "x": 18, "y": 24, "mag": 2.6, "color": "#a8c7ff" },
+        { "id": "dschubba", "name": "Dschubba (δ Sco)", "x": 22, "y": 36, "mag": 2.3, "color": "#b4d0ff" },
+        { "id": "pi", "name": "π Scorpii", "x": 20, "y": 48, "mag": 2.9, "color": "#b8d2ff" },
+        { "id": "antares", "name": "Antares (α Sco)", "x": 36, "y": 40, "mag": 1.0, "color": "#ff8d5c" },
+        { "id": "tau", "name": "Alniyat (τ Sco)", "x": 42, "y": 49, "mag": 2.8, "color": "#b2ceff" },
+        { "id": "epsilon", "name": "Larawag (ε Sco)", "x": 49, "y": 60, "mag": 2.3, "color": "#ffd29d" },
+        { "id": "mu", "name": "Xamidimura (μ Sco)", "x": 54, "y": 71, "mag": 3.0, "color": "#b4d0ff" },
+        { "id": "zeta", "name": "ζ Scorpii", "x": 58, "y": 81, "mag": 3.6, "color": "#ffd6a5" },
+        { "id": "eta", "name": "η Scorpii", "x": 68, "y": 84, "mag": 3.3, "color": "#fff2de" },
+        { "id": "sargas", "name": "Sargas (θ Sco)", "x": 79, "y": 79, "mag": 1.9, "color": "#fff0cc" },
+        { "id": "iota", "name": "ι Scorpii", "x": 84, "y": 68, "mag": 3.0, "color": "#fff3d6" },
+        { "id": "kappa", "name": "Girtab (κ Sco)", "x": 82, "y": 58, "mag": 2.4, "color": "#b2ceff" },
+        { "id": "shaula", "name": "Shaula (λ Sco)", "x": 74, "y": 53, "mag": 1.6, "color": "#a8c7ff" },
+        { "id": "lesath", "name": "Lesath (υ Sco)", "x": 70, "y": 56, "mag": 2.7, "color": "#b4d0ff" }
+      ],
+      "edges": [
+        ["graffias", "dschubba"],
+        ["dschubba", "pi"],
+        ["dschubba", "antares"],
+        ["antares", "tau"],
+        ["tau", "epsilon"],
+        ["epsilon", "mu"],
+        ["mu", "zeta"],
+        ["zeta", "eta"],
+        ["eta", "sargas"],
+        ["sargas", "iota"],
+        ["iota", "kappa"],
+        ["kappa", "shaula"],
+        ["shaula", "lesath"]
+      ]
+    },
+    {
+      "id": "orion",
+      "month": "March",
+      "name": "Orion - The Hunter",
+      "abbreviation": "Ori",
+      "brightestStar": "Rigel (β Ori)",
+      "ra": "05h 35m",
+      "dec": "+05° 27'",
+      "pdfHref": "/constellations/orion-march.pdf",
+      "pdfLabel": "Download PDF",
+      "stars": [
+        { "id": "betelgeuse", "name": "Betelgeuse (α Ori)", "x": 30, "y": 24, "mag": 0.5, "color": "#ff9666" },
+        { "id": "meissa", "name": "Meissa (λ Ori)", "x": 49, "y": 14, "mag": 3.4, "color": "#a8c7ff" },
+        { "id": "bellatrix", "name": "Bellatrix (γ Ori)", "x": 68, "y": 26, "mag": 1.6, "color": "#b6d2ff" },
+        { "id": "alnitak", "name": "Alnitak (ζ Ori)", "x": 42, "y": 52, "mag": 1.8, "color": "#a6c5ff" },
+        { "id": "alnilam", "name": "Alnilam (ε Ori)", "x": 50, "y": 50, "mag": 1.7, "color": "#a8c7ff" },
+        { "id": "mintaka", "name": "Mintaka (δ Ori)", "x": 58, "y": 48, "mag": 2.2, "color": "#b2ceff" },
+        { "id": "saiph", "name": "Saiph (κ Ori)", "x": 34, "y": 80, "mag": 2.1, "color": "#b6d2ff" },
+        { "id": "rigel", "name": "Rigel (β Ori)", "x": 70, "y": 78, "mag": 0.1, "color": "#a4c4ff" },
+        { "id": "nebula", "name": "Orion Nebula (M42)", "x": 48, "y": 64, "mag": 4.0, "color": "#e0aaff" }
+      ],
+      "edges": [
+        ["betelgeuse", "meissa"],
+        ["meissa", "bellatrix"],
+        ["betelgeuse", "alnitak"],
+        ["bellatrix", "mintaka"],
+        ["alnitak", "alnilam"],
+        ["alnilam", "mintaka"],
+        ["alnitak", "saiph"],
+        ["mintaka", "rigel"],
+        ["saiph", "rigel"],
+        ["alnilam", "nebula"]
+      ]
+    },
+    {
+      "id": "taurus",
+      "month": "February",
+      "name": "Taurus - The Bull",
+      "abbreviation": "Tau",
+      "brightestStar": "Aldebaran (α Tau)",
+      "ra": "04h 42m",
+      "dec": "+14° 52'",
+      "pdfHref": "/constellations/taurus-february.pdf",
+      "pdfLabel": "Download PDF",
+      "stars": [
+        { "id": "elnath", "name": "Elnath (β Tau)", "x": 20, "y": 20, "mag": 1.7, "color": "#b6d2ff" },
+        { "id": "tianguan", "name": "Tianguan (ζ Tau)", "x": 24, "y": 48, "mag": 3.0, "color": "#b4d0ff" },
+        { "id": "aldebaran", "name": "Aldebaran (α Tau)", "x": 49, "y": 46, "mag": 0.9, "color": "#ff9e64" },
+        { "id": "ain", "name": "Ain (ε Tau)", "x": 52, "y": 36, "mag": 3.5, "color": "#ffd199" },
+        { "id": "hyadum2", "name": "Hyadum II (δ Tau)", "x": 59, "y": 40, "mag": 3.8, "color": "#ffd5a1" },
+        { "id": "prima", "name": "Prima Hyadum (γ Tau)", "x": 63, "y": 48, "mag": 3.7, "color": "#ffd5a1" },
+        { "id": "theta", "name": "Chamukuy (θ Tau)", "x": 55, "y": 51, "mag": 3.4, "color": "#fff1d9" },
+        { "id": "lambda", "name": "λ Tauri", "x": 74, "y": 58, "mag": 3.5, "color": "#b6d2ff" },
+        { "id": "pleiades", "name": "Alcyone · Pleiades (M45)", "x": 82, "y": 26, "mag": 2.9, "color": "#8ec5ff" }
+      ],
+      "edges": [
+        ["elnath", "ain"],
+        ["tianguan", "aldebaran"],
+        ["aldebaran", "theta"],
+        ["theta", "prima"],
+        ["prima", "hyadum2"],
+        ["hyadum2", "ain"],
+        ["prima", "lambda"],
+        ["ain", "pleiades"]
+      ]
+    },
+    {
+      "id": "canis-major",
+      "month": "January",
+      "name": "Canis Major - The Great Dog",
+      "abbreviation": "CMa",
+      "brightestStar": "Sirius (α CMa)",
+      "ra": "06h 49m",
+      "dec": "-22° 08'",
+      "pdfHref": "/constellations/canis-major-january.pdf",
+      "pdfLabel": "Download PDF",
+      "stars": [
+        { "id": "sirius", "name": "Sirius (α CMa)", "x": 54, "y": 26, "mag": -1.46, "color": "#d6ecff" },
+        { "id": "muliphein", "name": "Muliphein (γ CMa)", "x": 40, "y": 22, "mag": 4.1, "color": "#b6d2ff" },
+        { "id": "mirzam", "name": "Mirzam (β CMa)", "x": 74, "y": 30, "mag": 2.0, "color": "#a8c7ff" },
+        { "id": "wezen", "name": "Wezen (δ CMa)", "x": 46, "y": 56, "mag": 1.8, "color": "#fff0c8" },
+        { "id": "adhara", "name": "Adhara (ε CMa)", "x": 56, "y": 76, "mag": 1.5, "color": "#a8c7ff" },
+        { "id": "furud", "name": "Furud (ζ CMa)", "x": 76, "y": 78, "mag": 3.0, "color": "#b2ceff" },
+        { "id": "aludra", "name": "Aludra (η CMa)", "x": 28, "y": 68, "mag": 2.4, "color": "#b8d2ff" }
+      ],
+      "edges": [
+        ["muliphein", "sirius"],
+        ["sirius", "mirzam"],
+        ["sirius", "wezen"],
+        ["wezen", "adhara"],
+        ["adhara", "furud"],
+        ["wezen", "aludra"]
+      ]
+    }
+  ]
+}

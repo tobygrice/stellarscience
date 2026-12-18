@@ -1,0 +1,33 @@
+{
+  "meta": {
+    "title": "Stargazing Experiences FAQs | Stellar Science",
+    "description": "Frequently asked questions about Stellar Science stargazing start times, cloudy weather refunds, telescopes, and memento photography."
+  },
+  "eyebrow": "Observatory Guide",
+  "heading": "Frequently Asked Questions",
+  "introPrefix": "Please reach us at",
+  "introEmail": "karlgrice@gmail.com",
+  "introSuffix": "if you cannot find an answer to your question.",
+  "items": [
+    {
+      "id": "start-times",
+      "question": "Do you have specific start/end times?",
+      "answer": "The evening usually begins when it is dark enough to observe faint images. Currently that is a 7 pm start, but we can start later if you wish. As an astronomer I am up most of the night!"
+    },
+    {
+      "id": "memento-images",
+      "question": "You mentioned images as a memento, how will I get them?",
+      "answer": "Once the image is processed, I will email you a link to a one-drive folder where your photos will be stored. Usually I will email one as well, but in their most compressed form they are still about 5 MB."
+    },
+    {
+      "id": "cloudy-weather",
+      "question": "What happens if it is cloudy?",
+      "answer": "The astronomers curse! You can rearrange for another evening or we will refund you the full amount."
+    },
+    {
+      "id": "telescopes-count",
+      "question": "How many telescopes are you operating?",
+      "answer": "Currently there are six telescopes available for booking. A digital telescope will take images of everything we look at throughout the evening and there is a larger telescope which we will use for observing galaxies."
+    }
+  ]
+}

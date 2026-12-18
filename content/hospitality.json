@@ -1,0 +1,37 @@
+{
+  "meta": {
+    "title": "Hospitality — Star Gazing at Wineries | Stellar Science",
+    "description": "Bring 8-inch Dobsonian telescopes and an expert astronomer to your winery or restaurant for unforgettable stargazing dining events."
+  },
+  "eyebrow": "Wineries, Restaurants & Private Events",
+  "heading": "Star Gazing at Wineries",
+  "subheading": "Star Gazing Events",
+  "paragraphs": [
+    "Stellar Science can bring a range of telescopes and an expert to your restaurant or winery to make that tasting or meal extra special.",
+    "We will give every guest the opportunity to see the planets and stars through high quality telescopes. They will work with an expert (who is also a physics teacher for those really difficult questions) to demonstrate how the telescopes work. Then, in a way that suits you and your guests, either between courses or after dinner, we will give a bespoke tour of the night sky that evening, viewing and explaining constellations, nebulae, galaxies, planets and stellar distances. Your guests will be star stuck by the magnificence of your food and wine.",
+    "We use 8 inch Dobsonian reflecting telescopes, which are easy for guests to guide and to aim at stellar objects. There are additional telescopes that auto-find objects for those guests who have difficulty in aiming!",
+    "We can also provide mobile phone cradles to go over the telescope eyepieces to allow photographs to be taken. The photographs of the moon, Saturn and Jupiter below, were all taken on a Samsung mobile."
+  ],
+  "setupImage": {
+    "src": "/images/hospitality-telescopes.jpg",
+    "alt": "Telescopes set up at Mt. Crawford for an evening's viewing.",
+    "caption": "Telescopes set up for an evening's viewing."
+  },
+  "eyepiecePhotos": [
+    {
+      "src": "/images/hospitality-moon.png",
+      "title": "The Moon",
+      "caption": "Lunar craters captured through the telescope eyepiece on a Samsung mobile"
+    },
+    {
+      "src": "/images/hospitality-saturn.jpg",
+      "title": "Saturn",
+      "caption": "Rings of Saturn captured via eyepiece phone cradle on a Samsung mobile"
+    },
+    {
+      "src": "/images/hospitality-jupiter.jpg",
+      "title": "Jupiter",
+      "caption": "Jupiter and its cloud bands captured on a Samsung mobile"
+    }
+  ]
+}
