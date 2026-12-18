@@ -21,10 +21,22 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ## Scripts
 
-- `npm run dev` — start the development server
-- `npm run build` — create an optimized production build
-- `npm run start` — run the production server
+- `npm run dev` — start the local Next.js development server
+- `npm run build` — create a Next.js production build
+- `npm run preview` — build and preview locally on Cloudflare Workers (`workerd`)
+- `npm run deploy` — build and deploy to Cloudflare Workers
+- `npm run upload` — build and upload a new Worker version without deploying
+- `npm run cf-typegen` — regenerate `cloudflare-env.d.ts` from `wrangler.jsonc`
 - `npm run lint` — run ESLint
+
+## Deploying to Cloudflare Workers
+
+Hosted via [`@opennextjs/cloudflare`](https://opennext.js.org/cloudflare) using `wrangler.jsonc` and `open-next.config.ts` (Workers Static Assets incremental cache + Cloudflare `IMAGES` binding for `next/image`).
+
+```bash
+npx wrangler login
+npm run deploy
+```
 
 ## Editing Site Content
 
