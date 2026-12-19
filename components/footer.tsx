@@ -35,16 +35,15 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-4">
-            <Link href="/" className="inline-flex items-center gap-3 whitespace-nowrap">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border-strong bg-white/95 p-1">
-                <Image
-                  src="/images/logo.png"
-                  alt="Stellar Science"
-                  width={32}
-                  height={32}
-                  className="h-full w-full object-contain"
-                />
-              </div>
+            <Link href="/" className="group inline-flex items-center gap-2.5 whitespace-nowrap">
+              <Image
+                src="/images/logo.svg"
+                alt=""
+                width={34}
+                height={34}
+                unoptimized
+                className="h-8.5 w-8.5 shrink-0 transition-transform duration-300 group-hover:scale-105"
+              />
               <span className="text-sm font-semibold tracking-wider text-foreground uppercase">
                 Stellar Science
               </span>

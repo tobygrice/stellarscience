@@ -29,7 +29,10 @@ export const metadata: Metadata = {
   description:
     "Stellar Science offers an amazing experience observing the night sky and science experiences on camps across South Australia and the Flinders Ranges.",
   icons: {
-    icon: "/images/favicon.png",
+    icon: [
+      { url: "/images/logo.svg", type: "image/svg+xml" },
+      { url: "/images/favicon.png", type: "image/png" },
+    ],
   },
 };
 

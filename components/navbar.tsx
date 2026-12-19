@@ -172,19 +172,18 @@ export function Navbar() {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="group flex shrink-0 items-center gap-3 whitespace-nowrap rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="group flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           onClick={closeAllMenus}
         >
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border-strong/60 bg-white/95 p-1 transition-transform duration-300 group-hover:scale-105">
-            <Image
-              src="/images/logo.png"
-              alt="Stellar Science"
-              width={32}
-              height={32}
-              loading="eager"
-              className="h-full w-full object-contain"
-            />
-          </div>
+          <Image
+            src="/images/logo.svg"
+            alt=""
+            width={34}
+            height={34}
+            unoptimized
+            loading="eager"
+            className="h-8.5 w-8.5 shrink-0 transition-transform duration-300 group-hover:scale-105"
+          />
           <span className="whitespace-nowrap text-sm font-semibold tracking-wider text-foreground uppercase">
             Stellar Science
           </span>
