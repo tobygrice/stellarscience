@@ -41,4 +41,4 @@ npm run deploy
 
 ## Editing Site Content
 
-All copy, pricing, dates, FAQs, photos, and contact details live in [`content/`](content/). See [CONTENT_EDITING_GUIDE.md](CONTENT_EDITING_GUIDE.md) for details.
+Regularly updated content—gallery photos, seasonal dates, tour pricing, Rezdy booking catalogs, monthly constellations, FAQs, camp activity lists, and contact details—lives in [`content/`](content/). See [CONTENT_EDITING_GUIDE.md](CONTENT_EDITING_GUIDE.md) for details.

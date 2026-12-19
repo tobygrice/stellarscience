@@ -6,7 +6,6 @@ import { ObservatoryProvider } from "@/components/observatory-context";
 import { ConstellationCanvas } from "@/components/constellation-canvas";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
-import siteContent from "@/content/site.json";
 
 const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
@@ -26,8 +25,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: `${siteContent.brandName} | ${siteContent.tagline}`,
-  description: siteContent.description,
+  title: "Stellar Science | Stargazing and Science",
+  description:
+    "Stellar Science offers an amazing experience observing the night sky and science experiences on camps across South Australia and the Flinders Ranges.",
   icons: {
     icon: "/images/favicon.png",
   },

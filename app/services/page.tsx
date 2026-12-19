@@ -2,35 +2,86 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
-import servicesContent from "@/content/services.json";
 import { PageHero } from "@/components/page-hero";
 import { SpotlightCard } from "@/components/spotlight-card";
 
 export const metadata: Metadata = {
-  title: servicesContent.meta.title,
-  description: servicesContent.meta.description,
+  title: "Our Services | Stellar Science",
+  description:
+    "Astronomy programmes, High Altitude Ballooning, Rocket Cars, Science Incursions, and Camp Shows for South Australian schools.",
 };
 
+const SERVICES = [
+  {
+    id: "astronomy",
+    title: "Astronomy Programmes",
+    paragraphs: [
+      "Bring the night sky alive for your students and give your students a camp night they will always remember.",
+    ],
+    ctaLabel: "Find out more",
+    href: "/astronomy",
+    image: "/images/astronomy-telescope-size.jpg",
+  },
+  {
+    id: "hab",
+    title: "High Altitude Ballooning",
+    paragraphs: [
+      "For a really incredible interactive science experience, that results in brilliant pictures of the earth from the outer reaches of our atmosphere, we can run a High Altitude Balloon Experience!",
+    ],
+    ctaLabel: "Find out more",
+    href: "/hab",
+    image: "/images/hab-balloon.png",
+  },
+  {
+    id: "rocket-cars",
+    title: "Rocket Cars",
+    paragraphs: [
+      "Getting out of the Lab for experimenting is great!",
+      "Getting out of the lab and setting off rocket cars is beyond awesome!!",
+    ],
+    ctaLabel: "Enquire about Rocket Cars",
+    href: "/contact-us?topic=Rocket%20Cars",
+    image: "/images/camp-flare.jpg",
+  },
+  {
+    id: "science-incursions",
+    title: "Science Incursions",
+    paragraphs: [
+      "Excite your students about science again with our range of shows aimed at years 5 through to 10. We have some seriously exciting demonstrations, including hypersonic ping-pong balls that break the sound barrier with an ear shattering bang, extracting liquid oxygen from the air, and lots and lots of explosions, smoke and lights.",
+    ],
+    ctaLabel: "Find out more",
+    href: "/junior-school",
+    image: "/images/junior-elephant-toothpaste.jpg",
+  },
+  {
+    id: "camp-shows",
+    title: "Camp Shows",
+    paragraphs: [
+      "For those evenings on camp where staff need some time to set up. Or perhaps you wish to focus on a particular area of science, we will tailor amazing camp shows for the groups. We fit these shows or experiences into your timetable whether it is throughout the day or after the sun has gone down.",
+    ],
+    ctaLabel: "Explore Camp Activities",
+    href: "/camp-activities",
+    image: "/images/camp-arc-light.jpg",
+  },
+] as const;
+
 export default function ServicesPage() {
-  const lastIndex = servicesContent.items.length - 1;
+  const lastIndex = SERVICES.length - 1;
 
   return (
     <div className="space-y-12 pb-16">
       <PageHero
-        eyebrow={servicesContent.eyebrow}
-        title={servicesContent.heading}
+        eyebrow="STEM Education & Experiences"
+        title="Our Services"
         subtitle="Tailored astronomy nights, stratospheric balloon launches, rocket cars, science incursions, and camp shows for South Australian schools."
       />
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          {servicesContent.items.map((item, idx) => {
-            const isFullWidth = idx === lastIndex && servicesContent.items.length % 2 === 1;
+          {SERVICES.map((item, idx) => {
+            const isFullWidth = idx === lastIndex && SERVICES.length % 2 === 1;
             return (
-              <SpotlightCard
-                key={item.id}
-                className={isFullWidth ? "md:col-span-2" : ""}
-              >
+              <SpotlightCard key={item.id} className={isFullWidth ? "md:col-span-2" : ""}>
                 <div
                   className={
                     isFullWidth

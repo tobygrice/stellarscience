@@ -3,14 +3,24 @@
 import { Suspense, useEffect, useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import { Check, CheckCircle2, Copy, MessageCircle, Send } from "lucide-react";
-import contactContent from "@/content/contact.json";
 import siteContent from "@/content/site.json";
+
+const INQUIRY_TYPES = [
+  "Flinders Stargazing Booking",
+  "School Astronomy Programme",
+  "School Camp Activities",
+  "Junior School Incursion",
+  "High Altitude Ballooning (HAB)",
+  "Winery / Hospitality Stargazing",
+  "Rocket Cars",
+  "General Enquiry",
+] as const;
 
 function ContactFormFields({ urlTopic = null }: { urlTopic?: string | null }) {
   const resolvedDefault =
-    urlTopic && contactContent.inquiryTypes.includes(urlTopic)
+    urlTopic && (INQUIRY_TYPES as readonly string[]).includes(urlTopic)
       ? urlTopic
-      : contactContent.inquiryTypes[0];
+      : INQUIRY_TYPES[0];
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -122,7 +132,7 @@ function ContactFormFields({ urlTopic = null }: { urlTopic?: string | null }) {
           onChange={(e) => setTopicOverride({ forUrl: urlTopic, value: e.target.value })}
           className="w-full rounded-xl border border-border bg-background/90 px-4 py-3 text-sm text-foreground focus:border-accent focus:outline-none focus-visible:ring-1 focus-visible:ring-accent"
         >
-          {contactContent.inquiryTypes.map((type) => (
+          {INQUIRY_TYPES.map((type) => (
             <option key={type} value={type} className="bg-background text-foreground">
               {type}
             </option>

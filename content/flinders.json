@@ -1,169 +1,102 @@
 {
-  "meta": {
-    "title": "Flinders Stargazing | Stellar Science",
-    "description": "Guided dark-sky astronomy tours and 10-inch Dobsonian telescope viewings at Skytrek Willow Springs in the Flinders Ranges, South Australia."
+  "seasonalSchedule": {
+    "label": "Spring Schedule",
+    "datesNote": "Telescope viewings are available from 28th September through to the 9th October. After that I am afraid the nights are too short to continue and we pack up and move into the city where people go to bed a little later."
   },
-  "welcome": {
-    "sectionLabel": "Welcome",
-    "heading": "Flinders Stargazing",
-    "leadQuestion": "Have you ever wondered about how to find the south from the southern cross, or why we have constellations?",
-    "paragraphs": [
-      "All your questions and more will be answered by a guided tour of the night sky with an expert astronomer and physicist. You will have access to your own telescope for an entire evening, and we will guide you to amazing stellar objects.",
-      "Light pollution has limited our view of the night sky in towns and cities, but out here in the Flinders Ranges, the light pollution is virtually zero. We have positioned our telescopes away from as much light as possible on a secluded camp."
-    ],
-    "locationPrefix": "We are based at",
-    "locationName": "Skytrek Willow Springs.",
-    "locationUrl": "https://www.skytrekwillowsprings.com.au/",
-    "heroImage": "/images/flinders-sunset-scope.jpg",
-    "heroImageAlt": "Telescope with sunset background at Skytrek Willow Springs."
-  },
-  "telescopeDetails": {
-    "heading": "Personalised Guidance Under Pristine Skies",
-    "paragraphs": [
-      "Using one of our 10-inch reflecting telescopes, like the one above, along with my personalised guidance, the night sky will be described and illuminated like never before.",
-      "I'll help you identify the key international constellations and some of the constellations of the traditional landowners. We will also observe some globular clusters, nebulae, and of course, the planets that are visible at the time, which in October will be Saturn, Venus and Mercury in the evening.",
-      "As a memento of the evening, we will capture an image of you with the night sky as a backdrop, have a look in the photo gallery for some examples.",
-      "We offer a choice of 3 services starting at $40 where you will get to see the stars and planets with your family and friends."
-    ],
-    "galleryPreview": [
+  "rezdy": {
+    "pluginScript": "https://stellarscience.rezdy.com/pluginJs",
+    "catalogs": [
       {
-        "src": "/images/flinders-group-milkyway.jpg",
-        "alt": "Four people standing under a star-filled night sky with the Milky Way.",
-        "fit": "bottom"
+        "id": "willow-springs",
+        "label": "Willow Springs Stargazing",
+        "iframeUrl": "https://stellarscience.rezdy.com/catalog/576258/willow-springs?iframe=true",
+        "directUrl": "https://stellarscience.rezdy.com/catalog/576258/willow-springs"
       },
       {
-        "src": "/images/gallery-03-stargazing.jpg",
-        "alt": "Stargazers shining headlamps toward the Milky Way in the Flinders Ranges.",
-        "fit": "bottom"
-      },
-      {
-        "src": "/images/flinders-glyn.jpg",
-        "alt": "Astrophotography portrait with guitar beneath the Milky Way and Magellanic Clouds.",
-        "fit": "bottom"
+        "id": "tours",
+        "label": "All Stargazing Tours",
+        "iframeUrl": "https://stellarscience.rezdy.com/catalog/574599/tours?iframe=true",
+        "directUrl": "https://stellarscience.rezdy.com/catalog/574599/tours"
       }
-    ]
-  },
-  "springSchedule": {
-    "sectionLabel": "Spring Schedule",
-    "lead": "Experience the wonders of the universe under a sky bursting with stars in the Flinders Ranges.",
-    "paragraphs": [
-      "Telescope viewings are available from 28th September through to the 9th October. After that I am afraid the nights are too short to continue and we pack up and move into the city where people go to bed a little later.",
-      "Until then come and immerse yourself in the inky blackness of the Flinders Ranges, one of the darkest places easily accessible by car in Australia. With virtually no light pollution, the Flinders Ranges offers unparalleled views of the Milky Way, galaxies, nebulae, and countless stars.",
-      "Join us for a guided astronomy tour led by experienced expert who will help you unlock the secrets of the cosmos. Learn about the constellations, planets, and other celestial objects that pepper the night sky. Gaze through our powerful telescopes and be amazed by the sheer scale and beauty of the universe."
     ],
-    "emphasis": "This is a rare opportunity to experience the night sky as it was meant to be seen, free from the distractions of light pollution.",
-    "highlightsHeading": "You can experience:",
-    "highlights": [
-      {
-        "title": "Guided astronomy tours",
-        "description": "Learn about the constellations, planets, and other celestial objects from our expert guides."
-      },
-      {
-        "title": "Telescope viewing",
-        "description": "Get up close and personal with the wonders of the universe through our powerful telescopes."
-      }
-    ]
+    "untamedCatalog": {
+      "label": "Untamed Explorers Bookings",
+      "iframeUrl": "https://stellarscience.rezdy.com/catalog/628203/untamed-explorers?iframe=true",
+      "directUrl": "https://stellarscience.rezdy.com/catalog/628203/untamed-explorers"
+    }
   },
-  "packages": {
-    "sectionLabel": "Holiday Experiences",
-    "heading": "Packages & Pricing",
-    "heroImage": "/images/gallery-02-milkyway.jpg",
-    "heroImageAlt": "Guests gathered beneath the Milky Way in the Flinders Ranges.",
-    "rezdy": {
-      "pluginScript": "https://stellarscience.rezdy.com/pluginJs",
-      "catalogs": [
-        {
-          "id": "willow-springs",
-          "label": "Willow Springs Stargazing",
-          "iframeUrl": "https://stellarscience.rezdy.com/catalog/576258/willow-springs?iframe=true",
-          "directUrl": "https://stellarscience.rezdy.com/catalog/576258/willow-springs"
-        },
-        {
-          "id": "tours",
-          "label": "All Stargazing Tours",
-          "iframeUrl": "https://stellarscience.rezdy.com/catalog/574599/tours?iframe=true",
-          "directUrl": "https://stellarscience.rezdy.com/catalog/574599/tours"
-        }
+  "packages": [
+    {
+      "id": "flinders-experience",
+      "name": "Flinders Experience",
+      "badge": "Luxury Package · Evening + Dawn",
+      "priceSummary": "$100/adult · $70/child",
+      "duration": "90 min evening + 60 min pre-dawn morning",
+      "startTime": "Usually 7:30 pm",
+      "includes": [
+        "10-inch Dobsonian telescope access",
+        "Evening deep-sky tour (clusters, nebulae, galaxies)",
+        "Pre-dawn planetary session (Saturn & Jupiter)",
+        "Milky Way backdrop memento photo",
+        "Digital images of every observed object (evening & morning)"
       ],
-      "untamedCatalog": {
-        "label": "Untamed Explorers Bookings",
-        "iframeUrl": "https://stellarscience.rezdy.com/catalog/628203/untamed-explorers?iframe=true",
-        "directUrl": "https://stellarscience.rezdy.com/catalog/628203/untamed-explorers"
-      }
+      "paragraphs": [
+        "Spend an evening and morning with an expert physicist and astronomer looking at the wonders of the night sky through a large ten-inch telescope.",
+        "The evening will start with a welcome and a brief information session on the telescopes, how to aim them and change the magnification, as well as how they work!",
+        "You will then take control of a telescope and begin by aiming at some easy to find and identify targets, moving to fainter, but more amazing objects as your eyes adjust to the darkness, and your skill level in operating the telescopes increases. We will look at objects like globular clusters, some nebulae (the birthplace of stars) and other galaxies. Whilst you are viewing I will explain the stories of the constellations and the relevant science of the object we are looking at.",
+        "At the end of the evening I will take a picture or two of you with the Milky Way as a back drop.",
+        "The next morning you will return approximately 1 hour before astronomical dawn and look at what has come into view as the Earth has rotated. Typically, this means you get the opportunity to see most of the planets and certainly the gas giants (Saturn & Jupiter).",
+        "As well as the photo of you with the Milky Way, you will also receive access to digital images of every object you observe both in the evening and morning sessions.",
+        "This event lasts for approximately 90 minutes in the evening, and a further 60 minutes in the morning. Evening start time is usually 7:30 pm.",
+        "The cost for this luxury package is $100/adult and $70/child."
+      ],
+      "emailSubject": "Booking Flinders Experience"
     },
-    "items": [
-      {
-        "id": "flinders-experience",
-        "name": "Flinders Experience",
-        "badge": "Luxury Package · Evening + Dawn",
-        "priceSummary": "$100/adult · $70/child",
-        "duration": "90 min evening + 60 min pre-dawn morning",
-        "startTime": "Usually 7:30 pm",
-        "includes": [
-          "10-inch Dobsonian telescope access",
-          "Evening deep-sky tour (clusters, nebulae, galaxies)",
-          "Pre-dawn planetary session (Saturn & Jupiter)",
-          "Milky Way backdrop memento photo",
-          "Digital images of every observed object (evening & morning)"
-        ],
-        "paragraphs": [
-          "Spend an evening and morning with an expert physicist and astronomer looking at the wonders of the night sky through a large ten-inch telescope.",
-          "The evening will start with a welcome and a brief information session on the telescopes, how to aim them and change the magnification, as well as how they work!",
-          "You will then take control of a telescope and begin by aiming at some easy to find and identify targets, moving to fainter, but more amazing objects as your eyes adjust to the darkness, and your skill level in operating the telescopes increases. We will look at objects like globular clusters, some nebulae (the birthplace of stars) and other galaxies. Whilst you are viewing I will explain the stories of the constellations and the relevant science of the object we are looking at.",
-          "At the end of the evening I will take a picture or two of you with the Milky Way as a back drop.",
-          "The next morning you will return approximately 1 hour before astronomical dawn and look at what has come into view as the Earth has rotated. Typically, this means you get the opportunity to see most of the planets and certainly the gas giants (Saturn & Jupiter).",
-          "As well as the photo of you with the Milky Way, you will also receive access to digital images of every object you observe both in the evening and morning sessions.",
-          "This event lasts for approximately 90 minutes in the evening, and a further 60 minutes in the morning. Evening start time is usually 7:30 pm.",
-          "The cost for this luxury package is $100/adult and $70/child."
-        ],
-        "emailSubject": "Booking Flinders Experience"
-      },
-      {
-        "id": "flinders-sky-tour",
-        "name": "Flinders Sky Tour",
-        "badge": "Most Popular · Full Evening",
-        "priceSummary": "$70/adult · $50/child",
-        "duration": "Approximately 90 minutes",
-        "startTime": "Around 7:30 pm",
-        "includes": [
-          "10-inch Dobsonian telescope access",
-          "Guided deep-sky tour (clusters, nebulae, galaxies)",
-          "Constellation stories & astrophysics commentary",
-          "Milky Way backdrop memento photo",
-          "Digital images of every object observed in the evening"
-        ],
-        "paragraphs": [
-          "Spend an evening with an expert physicist and astronomer looking at the wonders of the night sky through a large ten-inch telescope.",
-          "The evening will start with a welcome and a brief information session on the telescopes, how to aim them and change the magnification, as well as how they work!",
-          "You will then take control of a telescope and begin by aiming at some easy to find and identify targets, moving to fainter, but more amazing objects as your eyes adjust to the darkness, and your skill level in operating the telescopes increases. We will look at objects like globular clusters, some nebulae (the birthplace of stars) and other galaxies. Whilst you are viewing I will explain the stories of the constellations and the relevant science of the object we are looking at.",
-          "At the end of the evening I will take a picture or two of you with the Milky Way as a back drop.",
-          "As well as the photo of you with the Milky Way, you will also receive access to digital images of every object you observe in the evening.",
-          "This event lasts for approximately 90 minutes and starts around 7:30 pm"
-        ],
-        "emailSubject": "Booking: Flinders Sky Tour"
-      },
-      {
-        "id": "flinders-jaunt",
-        "name": "Flinders Jaunt",
-        "badge": "Bright Objects · 60 Minutes",
-        "priceSummary": "$60/adult · $40/child",
-        "duration": "Approximately 60 minutes",
-        "startTime": "Around 7:30 pm",
-        "includes": [
-          "10-inch Dobsonian telescope access",
-          "Guided tour of brighter stellar objects",
-          "Globular clusters and nebulae viewing",
-          "Constellation stories & relevant science"
-        ],
-        "paragraphs": [
-          "A short tour of the night sky focusing on the brighter objects.",
-          "Spend an evening with an expert physicist and astronomer looking at the wonders of the night sky through a large ten-inch telescope.",
-          "The evening will start with a welcome and a brief information session on the telescopes, how to aim them and change the magnification, as well as how they work!",
-          "You will then take control of a telescope and begin by aiming at some easy to find and identify targets, moving to fainter, but more amazing objects as your eyes adjust to the darkness, and your skill level in operating the telescopes increases. We will look at objects like globular clusters, some nebulae (the birthplace of stars).",
-          "Whilst you are viewing I will explain the stories of the constellations and the relevant science of the object we are looking at. This event starts around 7:30 pm and lasts approximately 60 minutes."
-        ],
-        "emailSubject": "Booking: Planets and Moon"
-      }
-    ]
-  }
+    {
+      "id": "flinders-sky-tour",
+      "name": "Flinders Sky Tour",
+      "badge": "Most Popular · Full Evening",
+      "priceSummary": "$70/adult · $50/child",
+      "duration": "Approximately 90 minutes",
+      "startTime": "Around 7:30 pm",
+      "includes": [
+        "10-inch Dobsonian telescope access",
+        "Guided deep-sky tour (clusters, nebulae, galaxies)",
+        "Constellation stories & astrophysics commentary",
+        "Milky Way backdrop memento photo",
+        "Digital images of every object observed in the evening"
+      ],
+      "paragraphs": [
+        "Spend an evening with an expert physicist and astronomer looking at the wonders of the night sky through a large ten-inch telescope.",
+        "The evening will start with a welcome and a brief information session on the telescopes, how to aim them and change the magnification, as well as how they work!",
+        "You will then take control of a telescope and begin by aiming at some easy to find and identify targets, moving to fainter, but more amazing objects as your eyes adjust to the darkness, and your skill level in operating the telescopes increases. We will look at objects like globular clusters, some nebulae (the birthplace of stars) and other galaxies. Whilst you are viewing I will explain the stories of the constellations and the relevant science of the object we are looking at.",
+        "At the end of the evening I will take a picture or two of you with the Milky Way as a back drop.",
+        "As well as the photo of you with the Milky Way, you will also receive access to digital images of every object you observe in the evening.",
+        "This event lasts for approximately 90 minutes and starts around 7:30 pm"
+      ],
+      "emailSubject": "Booking: Flinders Sky Tour"
+    },
+    {
+      "id": "flinders-jaunt",
+      "name": "Flinders Jaunt",
+      "badge": "Bright Objects · 60 Minutes",
+      "priceSummary": "$60/adult · $40/child",
+      "duration": "Approximately 60 minutes",
+      "startTime": "Around 7:30 pm",
+      "includes": [
+        "10-inch Dobsonian telescope access",
+        "Guided tour of brighter stellar objects",
+        "Globular clusters and nebulae viewing",
+        "Constellation stories & relevant science"
+      ],
+      "paragraphs": [
+        "A short tour of the night sky focusing on the brighter objects.",
+        "Spend an evening with an expert physicist and astronomer looking at the wonders of the night sky through a large ten-inch telescope.",
+        "The evening will start with a welcome and a brief information session on the telescopes, how to aim them and change the magnification, as well as how they work!",
+        "You will then take control of a telescope and begin by aiming at some easy to find and identify targets, moving to fainter, but more amazing objects as your eyes adjust to the darkness, and your skill level in operating the telescopes increases. We will look at objects like globular clusters, some nebulae (the birthplace of stars).",
+        "Whilst you are viewing I will explain the stories of the constellations and the relevant science of the object we are looking at. This event starts around 7:30 pm and lasts approximately 60 minutes."
+      ],
+      "emailSubject": "Booking: Planets and Moon"
+    }
+  ]
 }

@@ -1,13 +1,4 @@
 {
-  "meta": {
-    "title": "Stargazing Experiences FAQs | Stellar Science",
-    "description": "Frequently asked questions about Stellar Science stargazing start times, cloudy weather refunds, telescopes, and memento photography."
-  },
-  "eyebrow": "Observatory Guide",
-  "heading": "Frequently Asked Questions",
-  "introPrefix": "Please reach us at",
-  "introEmail": "karlgrice@gmail.com",
-  "introSuffix": "if you cannot find an answer to your question.",
   "items": [
     {
       "id": "start-times",

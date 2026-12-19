@@ -15,13 +15,11 @@ export const metadata: Metadata = {
 };
 
 export default function MoreInformationPage() {
-  const { packages } = flindersContent;
-
   return (
     <div className="space-y-12 pb-16">
       <PageHero
-        eyebrow={packages.sectionLabel}
-        title={packages.heading}
+        eyebrow="Holiday Experiences"
+        title="Packages & Pricing"
         subtitle="Compare our three guided 10-inch Dobsonian telescope viewing options at Skytrek Willow Springs."
       />
 
@@ -31,8 +29,8 @@ export default function MoreInformationPage() {
         <div className="observatory-panel overflow-hidden rounded-3xl p-2">
           <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl bg-black sm:aspect-[21/9]">
             <Image
-              src={packages.heroImage}
-              alt={packages.heroImageAlt}
+              src="/images/gallery-02-milkyway.jpg"
+              alt="Guests gathered beneath the Milky Way in the Flinders Ranges."
               fill
               sizes="100vw"
               className="object-cover object-bottom"
@@ -42,7 +40,7 @@ export default function MoreInformationPage() {
         </div>
 
         <div className="space-y-8">
-          {packages.items.map((pkg) => {
+          {flindersContent.packages.map((pkg) => {
             const mailto = `mailto:${siteContent.contact.email}?subject=${encodeURIComponent(
               pkg.emailSubject
             )}&body=${encodeURIComponent(

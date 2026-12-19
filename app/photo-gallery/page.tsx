@@ -6,19 +6,18 @@ import { PageHero } from "@/components/page-hero";
 import { PhotoLightbox } from "@/components/photo-lightbox";
 
 export const metadata: Metadata = {
-  title: galleryContent.mainGallery.meta.title,
-  description: galleryContent.mainGallery.meta.description,
+  title: "Photo Gallery | Stellar Science",
+  description:
+    "Astrophotography and Milky Way stargazing mementos captured under the dark skies of the Flinders Ranges.",
 };
 
 export default function PhotoGalleryPage() {
-  const { mainGallery } = galleryContent;
-
   return (
     <div className="space-y-12 pb-16">
       <PageHero
-        eyebrow={mainGallery.eyebrow}
-        title={mainGallery.heading}
-        subtitle={mainGallery.subtitle}
+        eyebrow="Flinders Ranges Astrophotography"
+        title="Photo Gallery"
+        subtitle="Real night-sky images and Milky Way mementos captured during Stellar Science evenings at Skytrek Willow Springs."
       >
         <Link
           href="/untamed-escapes"
@@ -30,7 +29,7 @@ export default function PhotoGalleryPage() {
       </PageHero>
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <PhotoLightbox photos={mainGallery.photos} />
+        <PhotoLightbox photos={galleryContent.photos} />
       </div>
     </div>
   );

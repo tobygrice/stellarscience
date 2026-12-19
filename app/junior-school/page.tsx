@@ -2,22 +2,78 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
-import juniorContent from "@/content/junior-school.json";
 import { PageHero } from "@/components/page-hero";
 import { SpotlightCard } from "@/components/spotlight-card";
 
 export const metadata: Metadata = {
-  title: juniorContent.meta.title,
-  description: juniorContent.meta.description,
+  title: "Junior School Science Incursions | Stellar Science",
+  description:
+    "High-energy primary school science incursions and camp shows aligned to the Australian National Curriculum for Years 5 and 6.",
 };
+
+const SHOWS = [
+  {
+    id: "camp-shows",
+    title: "Camp Shows",
+    yearLevel: "Primary & Middle",
+    image: "/images/junior-microscope.jpg",
+    imageAlt: "Children exploring science with a microscope and colourful liquids in a classroom",
+    paragraphs: [
+      "For those evenings on camp where staff need some time for preparation, or your camp has a particular scientific focus, let us tailor amazing camp shows for your camps. We can produce shows or experiences throughout the day or after the sun has gone down.",
+    ],
+  },
+  {
+    id: "solids-liquids-gases",
+    title: "Solids Liquids Gases (Year 5)",
+    yearLevel: "Year 5",
+    image: "/images/junior-liquid-nitrogen.png",
+    imageAlt: "Liquid nitrogen vapour demonstration showing states of matter",
+    paragraphs: [
+      "This show is all about fizzes and bangs, showing that gases have mass, and that a gas takes a lot more volume than a liquid.",
+      "Solids are not always as solid as they seem and can behave like liquids.",
+    ],
+  },
+  {
+    id: "light",
+    title: "Light (Year 5)",
+    yearLevel: "Year 5",
+    image: "/images/junior-laser.jpg",
+    imageAlt: "Total internal reflection of a green laser beam in a water stream",
+    paragraphs: [
+      "This is a packed morning!",
+      "This event is aimed at individual classes and will give your students the opportunity to make a functional eye model, and a periscope.",
+      "We demonstrate laser light and if facilities allow we will make fibre-optic cable for your classroom.",
+    ],
+  },
+  {
+    id: "chemical-physical-changes",
+    title: "Chemical & Physical Changes (Year 6)",
+    yearLevel: "Year 6",
+    image: "/images/junior-elephant-toothpaste.jpg",
+    imageAlt: "Large-scale exothermic elephant toothpaste chemical reaction",
+    paragraphs: [
+      "This show is all about what a chemical change is, and how it is different from changing states. There will be lots of irreversible chemical reactions that give out heat, sound and light.",
+    ],
+  },
+  {
+    id: "electrical-energy",
+    title: "Electrical Energy (Year 6)",
+    yearLevel: "Year 6",
+    image: "/images/junior-electric.jpg",
+    imageAlt: "High-voltage electrical spark arcing between electrodes",
+    paragraphs: [
+      "There will be demonstrations to amaze and engage your class before setting them on to the challenge of making their own windmill or water turbine to generate electricity to power a miniature house. Every student will get the chance to build circuits to see how many lights their machine can light.",
+    ],
+  },
+] as const;
 
 export default function JuniorSchoolPage() {
   return (
     <div className="space-y-12 pb-16">
       <PageHero
-        eyebrow={juniorContent.eyebrow}
-        title={juniorContent.heading}
-        subtitle={juniorContent.intro}
+        eyebrow="National Curriculum · Years 5 & 6"
+        title="Science Incursions"
+        subtitle="Our shows are aimed at providing the equipment and technical expertise that primary schools may not have access to. We will amaze your students and support your staff with carefully crafted shows or classroom experiences that will allow you to cover the science outcomes of the National Curriculum."
       >
         <Link
           href="/contact-us?topic=Junior%20School%20Incursion"
@@ -30,11 +86,8 @@ export default function JuniorSchoolPage() {
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          {juniorContent.shows.map((show, idx) => (
-            <SpotlightCard
-              key={show.id}
-              className={idx === 0 ? "md:col-span-2" : ""}
-            >
+          {SHOWS.map((show, idx) => (
+            <SpotlightCard key={show.id} className={idx === 0 ? "md:col-span-2" : ""}>
               <div
                 className={
                   idx === 0

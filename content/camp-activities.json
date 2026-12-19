@@ -1,19 +1,4 @@
 {
-  "meta": {
-    "title": "Camp Activities | Stellar Science",
-    "description": "Tailored Australian Curriculum STEM camp programs for Year 5 through Year 10, plus mix-and-match outdoor science challenges."
-  },
-  "eyebrow": "Australian Curriculum Aligned",
-  "heading": "Camp Activities",
-  "introParagraphs": [
-    "Here are some tailored programs for various year groups to complete on camp. All are tied to the Australian Curriculum.",
-    "If you wish to build your own program feel free to pick and choose from the complete set below. We are happy to help you mix and match.",
-    "Of course the astronomy nights are also available, please feel free to contact us and discuss your options."
-  ],
-  "astronomyCta": {
-    "label": "Go to Astronomy",
-    "href": "/astronomy"
-  },
   "programs": [
     {
       "id": "year-10",

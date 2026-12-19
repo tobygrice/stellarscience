@@ -6,8 +6,35 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown, Eye, Menu, X } from "lucide-react";
-import siteContent from "@/content/site.json";
 import { useObservatory } from "./observatory-context";
+
+const NAVIGATION = [
+  {
+    label: "Flinders Stargazing",
+    href: "/flinders-stargazing",
+    children: [
+      { label: "Overview", href: "/flinders-stargazing" },
+      { label: "Packages & Pricing", href: "/more-information" },
+      { label: "Monthly Constellation", href: "/monthly-constellation" },
+      { label: "Untamed Escapes", href: "/untamed-escapes" },
+      { label: "FAQs", href: "/faqs" },
+    ],
+  },
+  {
+    label: "Schools & Camps",
+    href: "/services",
+    children: [
+      { label: "All Services", href: "/services" },
+      { label: "Astronomy Programmes", href: "/astronomy" },
+      { label: "Camp Activities", href: "/camp-activities" },
+      { label: "Junior School", href: "/junior-school" },
+      { label: "High Altitude Ballooning", href: "/hab" },
+    ],
+  },
+  { label: "Hospitality", href: "/hospitality" },
+  { label: "Gallery", href: "/photo-gallery" },
+  { label: "Contact", href: "/contact-us" },
+] as const;
 
 function NightVisionButton({
   nightVision,
@@ -151,7 +178,7 @@ export function Navbar() {
           <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border-strong/60 bg-white/95 p-1 transition-transform duration-300 group-hover:scale-105">
             <Image
               src="/images/logo.png"
-              alt={siteContent.brandName}
+              alt="Stellar Science"
               width={32}
               height={32}
               loading="eager"
@@ -159,13 +186,13 @@ export function Navbar() {
             />
           </div>
           <span className="whitespace-nowrap text-sm font-semibold tracking-wider text-foreground uppercase">
-            {siteContent.brandName}
+            Stellar Science
           </span>
         </Link>
 
         {/* Desktop navigation */}
         <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
-          {siteContent.navigation.map((item) => {
+          {NAVIGATION.map((item) => {
             const navChildren = "children" in item ? item.children : undefined;
             const isActive =
               pathname === item.href ||
@@ -309,7 +336,7 @@ export function Navbar() {
             className="overflow-hidden border-t border-border bg-surface-strong backdrop-blur-2xl lg:hidden"
           >
             <nav aria-label="Mobile" className="space-y-4 px-4 py-5">
-              {siteContent.navigation.map((item) => {
+              {NAVIGATION.map((item) => {
                 const navChildren = "children" in item ? item.children : undefined;
                 if (!navChildren) {
                   const isActive = pathname === item.href;

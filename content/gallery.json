@@ -1,147 +1,129 @@
 {
-  "mainGallery": {
-    "meta": {
-      "title": "Photo Gallery | Stellar Science",
-      "description": "Astrophotography and Milky Way stargazing mementos captured under the dark skies of the Flinders Ranges."
+  "photos": [
+    {
+      "id": "hdr-milky-way",
+      "src": "/images/gallery-01-hdr.jpg",
+      "title": "Under the Flinders Milky Way",
+      "caption": "Night-sky memento portrait beneath the Milky Way in the Flinders Ranges.",
+      "fit": "bottom"
     },
-    "eyebrow": "Flinders Ranges Astrophotography",
-    "heading": "Photo Gallery",
-    "subtitle": "Real night-sky images and Milky Way mementos captured during Stellar Science evenings at Skytrek Willow Springs.",
-    "photos": [
-      {
-        "id": "hdr-milky-way",
-        "src": "/images/gallery-01-hdr.jpg",
-        "title": "Under the Flinders Milky Way",
-        "caption": "Night-sky memento portrait beneath the Milky Way in the Flinders Ranges.",
-        "fit": "bottom"
-      },
-      {
-        "id": "group-stars",
-        "src": "/images/gallery-02-milkyway.jpg",
-        "title": "Group Night-Sky Memento",
-        "caption": "Friends and guests celebrating under a clear Southern Hemisphere sky.",
-        "fit": "bottom"
-      },
-      {
-        "id": "headlamp-milky-way",
-        "src": "/images/gallery-03-stargazing.jpg",
-        "title": "Beams into the Milky Way",
-        "caption": "Headlamps illuminating the dark Flinders Ranges sky beneath the galactic core.",
-        "fit": "bottom"
-      },
-      {
-        "id": "telescopes-walk",
-        "src": "/images/gallery-04-nightsky.jpg",
-        "title": "Evening at the Telescopes",
-        "caption": "Guests approaching our 10-inch Dobsonian reflecting telescopes under the stars.",
-        "fit": "bottom"
-      },
-      {
-        "id": "flinders-horizon",
-        "src": "/images/hero-night-sky.jpg",
-        "title": "Flinders Ranges Horizon",
-        "caption": "Zero light pollution over the silhouetted ridges of Skytrek Willow Springs.",
-        "fit": "center"
-      },
-      {
-        "id": "group-milky-way",
-        "src": "/images/flinders-group-milkyway.jpg",
-        "title": "Beneath the Galactic Core",
-        "caption": "Four guests standing beneath a star-filled Flinders Ranges sky.",
-        "fit": "bottom"
-      },
-      {
-        "id": "sunset-scope",
-        "src": "/images/flinders-sunset-scope.jpg",
-        "title": "Dusk Alignment",
-        "caption": "10-inch Sky-Watcher Dobsonian telescope ready for dusk viewing.",
-        "fit": "center"
-      },
-      {
-        "id": "glyn-portrait",
-        "src": "/images/flinders-glyn.jpg",
-        "title": "Music Under the Magellanic Clouds",
-        "caption": "Guitar portrait beneath the Milky Way and the Large & Small Magellanic Clouds.",
-        "fit": "bottom"
-      }
-    ]
-  },
-  "untamedEscapes": {
-    "meta": {
-      "title": "Untamed Escapes with Stellar Science - Explore the Night Sky",
-      "description": "Untamed Escapes Photo Gallery — stargazing portraits and live eVscope deep-space captures from the Flinders Ranges."
+    {
+      "id": "group-stars",
+      "src": "/images/gallery-02-milkyway.jpg",
+      "title": "Group Night-Sky Memento",
+      "caption": "Friends and guests celebrating under a clear Southern Hemisphere sky.",
+      "fit": "bottom"
     },
-    "eyebrow": "Partner Expedition Archives",
-    "heading": "Untamed Escapes Photo Gallery",
-    "subtitle": "Night-sky portraits and live Unistellar eVscope deep-space captures from Untamed Escapes evenings.",
-    "sessions": [
-      {
-        "id": "oct-3",
-        "title": "3rd October",
-        "photos": [
-          {
-            "id": "untamed-oct-group",
-            "src": "/images/untamed-03.jpg",
-            "title": "Untamed Escapes — 3rd October",
-            "caption": "Evening stargazing group beside our 10-inch Dobsonian telescope under the Flinders Ranges sky.",
-            "fit": "bottom"
-          },
-          {
-            "id": "untamed-oct-ngc55",
-            "src": "/images/untamed-06-evscope.png",
-            "title": "NGC 0055 Galaxy (eVscope)",
-            "caption": "Unistellar eVscope 18-minute deep-sky capture of irregular galaxy NGC 55 on 3rd October 2025.",
-            "fit": "contain"
-          },
-          {
-            "id": "untamed-oct-m8",
-            "src": "/images/untamed-07-evscope.png",
-            "title": "M8 Lagoon Nebula (eVscope)",
-            "caption": "Unistellar eVscope 3-minute live capture of the Lagoon Nebula (Messier 8) on 3rd October 2025.",
-            "fit": "contain"
-          }
-        ]
-      },
-      {
-        "id": "aug-22",
-        "title": "Untamed 22 August",
-        "photos": [
-          {
-            "id": "untamed-aug-1",
-            "src": "/images/untamed-01.jpg",
-            "title": "Looking Up — 22 August",
-            "caption": "Untamed Escapes guests gazing at the Milky Way core on 22 August.",
-            "fit": "bottom"
-          },
-          {
-            "id": "untamed-aug-2",
-            "src": "/images/untamed-02.jpg",
-            "title": "Milky Way Group Portrait — 22 August",
-            "caption": "Group memento beneath the Southern Hemisphere Milky Way on 22 August.",
-            "fit": "bottom"
-          },
-          {
-            "id": "untamed-aug-sky",
-            "src": "/images/untamed-04-night.jpg",
-            "title": "Galactic Core — 22 August",
-            "caption": "Deep night-sky Milky Way capture from the 22 August evening session.",
-            "fit": "center"
-          }
-        ]
-      },
-      {
-        "id": "jul-10",
-        "title": "Untamed 10 July",
-        "photos": [
-          {
-            "id": "untamed-jul-1",
-            "src": "/images/untamed-05-jul.jpg",
-            "title": "Untamed Escapes — 10 July",
-            "caption": "Winter dark-sky group portrait under the Milky Way on 10 July.",
-            "fit": "bottom"
-          }
-        ]
-      }
-    ]
-  }
+    {
+      "id": "headlamp-milky-way",
+      "src": "/images/gallery-03-stargazing.jpg",
+      "title": "Beams into the Milky Way",
+      "caption": "Headlamps illuminating the dark Flinders Ranges sky beneath the galactic core.",
+      "fit": "bottom"
+    },
+    {
+      "id": "telescopes-walk",
+      "src": "/images/gallery-04-nightsky.jpg",
+      "title": "Evening at the Telescopes",
+      "caption": "Guests approaching our 10-inch Dobsonian reflecting telescopes under the stars.",
+      "fit": "bottom"
+    },
+    {
+      "id": "flinders-horizon",
+      "src": "/images/hero-night-sky.jpg",
+      "title": "Flinders Ranges Horizon",
+      "caption": "Zero light pollution over the silhouetted ridges of Skytrek Willow Springs.",
+      "fit": "center"
+    },
+    {
+      "id": "group-milky-way",
+      "src": "/images/flinders-group-milkyway.jpg",
+      "title": "Beneath the Galactic Core",
+      "caption": "Four guests standing beneath a star-filled Flinders Ranges sky.",
+      "fit": "bottom"
+    },
+    {
+      "id": "sunset-scope",
+      "src": "/images/flinders-sunset-scope.jpg",
+      "title": "Dusk Alignment",
+      "caption": "10-inch Sky-Watcher Dobsonian telescope ready for dusk viewing.",
+      "fit": "center"
+    },
+    {
+      "id": "glyn-portrait",
+      "src": "/images/flinders-glyn.jpg",
+      "title": "Music Under the Magellanic Clouds",
+      "caption": "Guitar portrait beneath the Milky Way and the Large & Small Magellanic Clouds.",
+      "fit": "bottom"
+    }
+  ],
+  "untamedSessions": [
+    {
+      "id": "oct-3",
+      "title": "3rd October",
+      "photos": [
+        {
+          "id": "untamed-oct-group",
+          "src": "/images/untamed-03.jpg",
+          "title": "Untamed Escapes — 3rd October",
+          "caption": "Evening stargazing group beside our 10-inch Dobsonian telescope under the Flinders Ranges sky.",
+          "fit": "bottom"
+        },
+        {
+          "id": "untamed-oct-ngc55",
+          "src": "/images/untamed-06-evscope.png",
+          "title": "NGC 0055 Galaxy (eVscope)",
+          "caption": "Unistellar eVscope 18-minute deep-sky capture of irregular galaxy NGC 55 on 3rd October 2025.",
+          "fit": "contain"
+        },
+        {
+          "id": "untamed-oct-m8",
+          "src": "/images/untamed-07-evscope.png",
+          "title": "M8 Lagoon Nebula (eVscope)",
+          "caption": "Unistellar eVscope 3-minute live capture of the Lagoon Nebula (Messier 8) on 3rd October 2025.",
+          "fit": "contain"
+        }
+      ]
+    },
+    {
+      "id": "aug-22",
+      "title": "Untamed 22 August",
+      "photos": [
+        {
+          "id": "untamed-aug-1",
+          "src": "/images/untamed-01.jpg",
+          "title": "Looking Up — 22 August",
+          "caption": "Untamed Escapes guests gazing at the Milky Way core on 22 August.",
+          "fit": "bottom"
+        },
+        {
+          "id": "untamed-aug-2",
+          "src": "/images/untamed-02.jpg",
+          "title": "Milky Way Group Portrait — 22 August",
+          "caption": "Group memento beneath the Southern Hemisphere Milky Way on 22 August.",
+          "fit": "bottom"
+        },
+        {
+          "id": "untamed-aug-sky",
+          "src": "/images/untamed-04-night.jpg",
+          "title": "Galactic Core — 22 August",
+          "caption": "Deep night-sky Milky Way capture from the 22 August evening session.",
+          "fit": "center"
+        }
+      ]
+    },
+    {
+      "id": "jul-10",
+      "title": "Untamed 10 July",
+      "photos": [
+        {
+          "id": "untamed-jul-1",
+          "src": "/images/untamed-05-jul.jpg",
+          "title": "Untamed Escapes — 10 July",
+          "caption": "Winter dark-sky group portrait under the Milky Way on 10 July.",
+          "fit": "bottom"
+        }
+      ]
+    }
+  ]
 }

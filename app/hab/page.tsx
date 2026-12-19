@@ -2,21 +2,21 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
-import habContent from "@/content/hab.json";
 import { PageHero } from "@/components/page-hero";
 import { StratosphereVisualizer } from "@/components/stratosphere-visualizer";
 
 export const metadata: Metadata = {
-  title: habContent.meta.title,
-  description: habContent.meta.description,
+  title: "High Altitude Ballooning (HAB) | Stellar Science",
+  description:
+    "Launch a student-built STEM payload through the ozone layer to 40 km in the stratosphere with HD cameras, Arduino data loggers, and full launch support.",
 };
 
 export default function HabPage() {
   return (
     <div className="space-y-14 pb-16">
       <PageHero
-        eyebrow={habContent.eyebrow}
-        title={habContent.heading}
+        eyebrow="Edge of Space · 40 km Stratosphere"
+        title="High Altitude Ballooning"
         subtitle="Launch student-built payloads, HD cameras, and Arduino data loggers up to 40 km into the stratosphere."
       >
         <Link
@@ -36,12 +36,36 @@ export default function HabPage() {
             <h2 className="font-serif text-3xl text-foreground sm:text-4xl">
               From Classroom Payload Design to 40 km Recovery
             </h2>
-            <div className="space-y-4 pt-1">
-              {habContent.paragraphs.map((p) => (
-                <p key={p} className="text-sm leading-relaxed text-foreground/85 sm:text-base">
-                  {p}
-                </p>
-              ))}
+            <div className="space-y-4 pt-1 text-sm leading-relaxed text-foreground/85 sm:text-base">
+              <p>
+                This is a guided experience designed for a teacher leading classwork preparing a
+                payload and mission statement.
+              </p>
+              <p>
+                We have HD cameras to capture the incredible views as well as a range of data
+                loggers that students can use to measure levels of CO2, O2, UV, temperature and
+                atmospheric pressure, and we are always willing to add to our repertoire.
+              </p>
+              <p>
+                Prior to launch an experienced balloonist will meet with staff, and help plan
+                mission statement and payload. We are also delighted to be invited into the
+                classroom to help students and teachers hit those key pre-launch targets.
+              </p>
+              <p>
+                On launch day Stellar Science organises all paperwork and permissions, arrives with
+                the equipment, and guides students through a balloon launch that can go through the
+                Ozone Layer into the stratosphere reaching an impressive maximum altitude of 40 km.
+              </p>
+              <p>
+                In addition to the excitement of launching, tracking and data retrieving (and a very
+                cool space experience) it also gives students an opportunity to code Arduinos (mini
+                pcs) and manage large amounts of data.
+              </p>
+              <p>
+                Stellar Science will also produce pre-prepared press releases to keep your local
+                media informed of the great work your school is doing in the cutting edge STEM field
+                of Space.
+              </p>
             </div>
           </div>
 
@@ -49,8 +73,8 @@ export default function HabPage() {
             <div className="observatory-panel overflow-hidden rounded-3xl p-2">
               <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-black">
                 <Image
-                  src={habContent.image}
-                  alt={habContent.imageAlt}
+                  src="/images/hab-balloon.png"
+                  alt="Large white high-altitude weather balloon against a blue sky, ready for launch."
                   fill
                   sizes="(max-width: 1024px) 100vw, 42vw"
                   className="object-cover"
@@ -58,7 +82,7 @@ export default function HabPage() {
               </div>
             </div>
             <figcaption className="text-center font-mono text-xs text-muted">
-              {habContent.imageCaption}
+              Ready for launch!
             </figcaption>
           </figure>
         </div>

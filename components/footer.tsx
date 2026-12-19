@@ -39,17 +39,20 @@ export function Footer() {
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border-strong bg-white/95 p-1">
                 <Image
                   src="/images/logo.png"
-                  alt={siteContent.brandName}
+                  alt="Stellar Science"
                   width={32}
                   height={32}
                   className="h-full w-full object-contain"
                 />
               </div>
               <span className="text-sm font-semibold tracking-wider text-foreground uppercase">
-                {siteContent.brandName}
+                Stellar Science
               </span>
             </Link>
-            <p className="text-sm leading-relaxed text-muted">{siteContent.description}</p>
+            <p className="text-sm leading-relaxed text-muted">
+              Stellar Science offers an amazing experience observing the night sky and science
+              experiences on camps across South Australia and the Flinders Ranges.
+            </p>
           </div>
 
           {FOOTER_COLUMNS.map((column) => (
@@ -130,7 +133,7 @@ export function Footer() {
         </div>
 
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-border/60 pt-6 text-xs text-muted sm:flex-row">
-          <p>{siteContent.footer.copyright}</p>
+          <p>Copyright &copy; 2026 Stellar Science - All Rights Reserved.</p>
           <div className="flex items-center gap-6">
             <Link
               href="/contact-us"

@@ -7,26 +7,26 @@ import { PhotoLightbox } from "@/components/photo-lightbox";
 import { RezdyBookingWidget } from "@/components/rezdy-booking";
 
 export const metadata: Metadata = {
-  title: galleryContent.untamedEscapes.meta.title,
-  description: galleryContent.untamedEscapes.meta.description,
+  title: "Untamed Escapes with Stellar Science - Explore the Night Sky",
+  description:
+    "Untamed Escapes Photo Gallery — stargazing portraits and live eVscope deep-space captures from the Flinders Ranges.",
 };
 
 export default function UntamedEscapesPage() {
-  const { untamedEscapes } = galleryContent;
-  const { untamedCatalog } = flindersContent.packages.rezdy;
+  const { untamedCatalog } = flindersContent.rezdy;
 
   return (
     <div className="space-y-14 pb-16">
       <PageHero
-        eyebrow={untamedEscapes.eyebrow}
-        title={untamedEscapes.heading}
-        subtitle={untamedEscapes.subtitle}
+        eyebrow="Partner Expedition Archives"
+        title="Untamed Escapes Photo Gallery"
+        subtitle="Night-sky portraits and live Unistellar eVscope deep-space captures from Untamed Escapes evenings."
       />
 
       <div className="mx-auto max-w-7xl space-y-14 px-4 sm:px-6 lg:px-8">
         <SeasonalBanner />
 
-        {untamedEscapes.sessions.map((session) => (
+        {galleryContent.untamedSessions.map((session) => (
           <section key={session.id} className="space-y-5">
             <div className="flex items-center gap-3">
               <h2 className="font-serif text-3xl text-foreground">{session.title}</h2>

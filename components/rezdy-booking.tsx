@@ -32,7 +32,7 @@ function RezdyBookingContent({
   return (
     <div className="space-y-4">
       <Script
-        src={flindersContent.packages.rezdy.pluginScript}
+        src={flindersContent.rezdy.pluginScript}
         strategy="afterInteractive"
       />
 
@@ -125,7 +125,7 @@ function MultiCatalogRezdyBooking({ catalogs }: { catalogs: RezdyCatalog[] }) {
 }
 
 export function RezdyBookingWidget({
-  catalogs = flindersContent.packages.rezdy.catalogs,
+  catalogs = flindersContent.rezdy.catalogs,
 }: {
   catalogs?: RezdyCatalog[];
 }) {

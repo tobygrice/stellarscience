@@ -6,23 +6,24 @@ import { PageHero } from "@/components/page-hero";
 import { FaqAccordion } from "@/components/faq-accordion";
 
 export const metadata: Metadata = {
-  title: faqsContent.meta.title,
-  description: faqsContent.meta.description,
+  title: "Stargazing Experiences FAQs | Stellar Science",
+  description:
+    "Frequently asked questions about Stellar Science stargazing start times, cloudy weather refunds, telescopes, and memento photography.",
 };
 
 export default function FaqsPage() {
   return (
     <div className="space-y-12 pb-16">
-      <PageHero eyebrow={faqsContent.eyebrow} title={faqsContent.heading}>
+      <PageHero eyebrow="Observatory Guide" title="Frequently Asked Questions">
         <p className="text-base text-muted">
-          {faqsContent.introPrefix}{" "}
+          Please reach us at{" "}
           <a
-            href={`mailto:${faqsContent.introEmail}`}
+            href="mailto:karlgrice@gmail.com"
             className="text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent"
           >
-            {faqsContent.introEmail}
+            karlgrice@gmail.com
           </a>{" "}
-          {faqsContent.introSuffix}
+          if you cannot find an answer to your question.
         </p>
       </PageHero>
 

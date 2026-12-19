@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, ChevronDown, Compass, Quote, Telescope } from "lucide-react";
-import homeContent from "@/content/home.json";
 import siteContent from "@/content/site.json";
 import { SeasonalBanner } from "@/components/seasonal-banner";
 import { SpotlightCard } from "@/components/spotlight-card";
@@ -10,19 +9,101 @@ import { BortleSkySlider } from "@/components/bortle-sky-slider";
 import { CelestialGlobe } from "@/components/celestial-globe";
 
 export const metadata: Metadata = {
-  title: homeContent.meta.title,
-  description: homeContent.meta.description,
+  title: "Astronomy and Science Events for SA Schools | Stellar Science",
+  description:
+    "Stellar Science offers an amazing experience observing the night sky and science experiences on camps across South Australia and the Flinders Ranges.",
 };
 
-const SERVICE_IMAGE_POSITION: Record<string, string> = {
-  astronomy: "object-[50%_32%]",
-  "camp-shows": "object-center",
-  "science-incursions": "object-center",
-  "holiday-bookings": "object-[50%_24%]",
-  hab: "object-[50%_30%]",
-};
+const FLINDERS_HIGHLIGHTS = [
+  {
+    title: "Guided astronomy tours",
+    description:
+      "Learn about the constellations, planets, and other celestial objects from our expert guides.",
+    icon: Compass,
+  },
+  {
+    title: "Telescope viewing",
+    description:
+      "Get up close and personal with the wonders of the universe through our powerful telescopes.",
+    icon: Telescope,
+  },
+] as const;
 
-const HIGHLIGHT_ICONS = [Compass, Telescope] as const;
+const HOME_SERVICES = [
+  {
+    id: "astronomy",
+    title: "Astronomy Programmes",
+    description:
+      "Bring the night sky alive for your students and give your students a camp night they will always remember.",
+    ctaLabel: "Find out more",
+    href: "/astronomy",
+    image: "/images/services-stargazing.jpg",
+    imagePosition: "object-[50%_32%]",
+    tag: "Schools & Camps",
+  },
+  {
+    id: "camp-shows",
+    title: "Camp Shows",
+    description:
+      "For those evenings on camp where staff need some time for preparation, or your camp has a particular scientific focus, we can tailor amazing camp shows for the groups. We can do shows or experiences throughout the day or after the sun has gone down.",
+    ctaLabel: "Find out more",
+    href: "/camp-activities",
+    image: "/images/camp-flare.jpg",
+    imagePosition: "object-center",
+    tag: "Day & Night",
+  },
+  {
+    id: "science-incursions",
+    title: "Science Incursions",
+    description:
+      "Our shows are aimed at providing the equipment and technical expertise that primary schools may not have access to. We will amaze your students and support your staff with carefully crafted shows or classroom experiences that will allow you to cover the science outcomes of the National Curriculum.",
+    ctaLabel: "Find out more",
+    href: "/junior-school",
+    image: "/images/junior-laser.jpg",
+    imagePosition: "object-center",
+    tag: "National Curriculum",
+  },
+  {
+    id: "holiday-bookings",
+    title: "Holiday Bookings",
+    description:
+      "Want to see the wonders of the night sky whilst on holiday in the Flinders? Observe nebulae, star clusters, planets and other galaxies. Plus a photo of you with the milky way as a spectacular backdrop.",
+    ctaLabel: "Book Here",
+    href: "/book-online",
+    image: "/images/flinders-sunset-scope.jpg",
+    imagePosition: "object-[50%_24%]",
+    tag: "Flinders Ranges",
+  },
+  {
+    id: "hab",
+    title: "High Altitude Ballooning (HAB)",
+    description:
+      "For a really incredible interactive science experience that results in brilliant pictures of the earth from the outer reaches of our atmosphere, we can run a High Altitude Balloon Experience!",
+    ctaLabel: "Find out more",
+    href: "/hab",
+    image: "/images/hab-balloon.png",
+    imagePosition: "object-[50%_30%]",
+    tag: "40 km Stratosphere",
+  },
+] as const;
+
+const ABOUT_PILLARS = [
+  {
+    title: "Exceptional Services",
+    description:
+      "We offer bespoke science experiences for your school, whether it is astronomy on camps, launching a balloon to the edge of space, or providing professional development in science education to your team.",
+  },
+  {
+    title: "Highly Qualified Educators",
+    description:
+      "We know that learning is easier when you have an excellent teacher. That's why our educators have achieved an advanced degree in their field. Our instructors are passionate about science and STEM and they bring this enthusiasm into their seminars and courses.",
+  },
+  {
+    title: "Wide Variety of Courses",
+    description:
+      "Whether you're looking for an experience that complements your existing programmes, or adds a new dimension, we can help. All of our courses are customizable for your needs to make sure you and your students leave with relevant science skills.",
+  },
+] as const;
 
 export default function HomePage() {
   return (
@@ -32,7 +113,7 @@ export default function HomePage() {
         {/* Atmospheric Milky Way & Flinders Horizon Backdrop */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
           <Image
-            src={homeContent.hero.image}
+            src="/images/hero-night-sky.jpg"
             alt=""
             fill
             preload
@@ -74,7 +155,7 @@ export default function HomePage() {
               className="hidden h-px w-9 bg-linear-to-r from-transparent to-accent/65 sm:block"
             />
             <span className="font-mono text-[11px] tracking-[0.2em] text-accent uppercase drop-shadow-[0_1px_12px_rgba(0,0,0,0.85)] sm:text-xs sm:tracking-[0.22em]">
-              {homeContent.hero.eyebrow}
+              Flinders Ranges &amp; South Australia · Bortle Class 1 Dark Skies
             </span>
             <span
               aria-hidden="true"
@@ -83,27 +164,28 @@ export default function HomePage() {
           </div>
 
           <h1 className="mt-5 max-w-4xl text-balance font-serif text-5xl leading-[0.98] tracking-[-0.015em] text-foreground drop-shadow-[0_6px_32px_rgba(0,0,0,0.65)] sm:text-7xl lg:text-[5.75rem] xl:text-[6.5rem]">
-            {homeContent.hero.title}
+            Stargazing and Science
           </h1>
 
           <p className="mt-5 max-w-xl text-balance text-base leading-relaxed text-foreground/85 sm:mt-6 sm:text-lg lg:text-xl">
-            {homeContent.hero.subtitle}
+            Stellar Science offers an amazing experience observing the night sky and science
+            experiences on camps.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5 sm:mt-9">
             <Link
-              href={homeContent.hero.primaryCta.href}
+              href="/flinders-stargazing"
               className="group inline-flex items-center gap-2.5 whitespace-nowrap rounded-full bg-accent px-7 py-3.5 text-sm font-semibold text-background shadow-[0_0_32px_var(--cosmos-glow)] transition-all duration-200 hover:brightness-110"
             >
-              {homeContent.hero.primaryCta.label}
+              Explore Flinders Stargazing
               <ArrowRight className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" />
             </Link>
 
             <Link
-              href={homeContent.hero.secondaryCta.href}
+              href="/services"
               className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-border-strong/75 bg-background/45 px-7 py-3.5 text-sm font-semibold text-foreground backdrop-blur-md transition-all duration-200 hover:border-accent hover:bg-background/70 hover:text-accent"
             >
-              {homeContent.hero.secondaryCta.label}
+              School &amp; Camp Programmes
             </Link>
           </div>
 
@@ -119,7 +201,7 @@ export default function HomePage() {
           <div className="grid grid-cols-1 items-center gap-3 border-t border-border/55 pt-5 md:grid-cols-3">
             <div className="hidden items-center gap-2 font-mono text-[11px] tracking-[0.16em] text-muted uppercase md:flex">
               <span className="h-1.5 w-1.5 rounded-full bg-accent/80" />
-              <span>{siteContent.observatoryBase.name} · Flinders Ranges</span>
+              <span>Skytrek Willow Springs · Flinders Ranges</span>
             </div>
 
             <div className="flex justify-center">
@@ -148,33 +230,35 @@ export default function HomePage() {
           <div className="space-y-6 lg:col-span-6">
             <div>
               <div className="font-mono text-xs tracking-[0.2em] text-accent uppercase">
-                {homeContent.flindersHighlight.sectionLabel}
+                Flinders Stargazing
               </div>
               <h2 className="mt-3 text-balance font-serif text-4xl leading-[1.08] tracking-tight text-foreground sm:text-5xl">
-                {homeContent.flindersHighlight.lead}
+                Experience the wonders of the universe under a sky bursting with stars in the
+                Flinders Ranges.
               </h2>
             </div>
 
             <p className="text-base leading-relaxed text-muted">
-              {homeContent.flindersHighlight.body}
+              Join us for a guided astronomy tour led by experienced expert who will help you unlock
+              the secrets of the cosmos. Learn about the constellations, planets, and other
+              celestial objects that pepper the night sky. Gaze through our powerful telescopes and
+              be amazed by the sheer scale and beauty of the universe.
             </p>
 
             <p className="rounded-r-xl border-l-2 border-accent bg-accent/[0.04] py-3 pr-4 pl-4 text-sm font-medium leading-relaxed text-foreground/95 sm:text-base">
-              {homeContent.flindersHighlight.emphasis}
+              This is a rare opportunity to experience the night sky as it was meant to be seen,
+              free from the distractions of light pollution.
             </p>
 
             <div className="space-y-3 pt-1">
               <div className="font-mono text-xs tracking-[0.16em] text-accent-warm uppercase">
-                {homeContent.flindersHighlight.highlightsHeading}
+                You can experience:
               </div>
               <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                {homeContent.flindersHighlight.highlights.map((item, idx) => {
-                  const Icon = HIGHLIGHT_ICONS[idx % HIGHLIGHT_ICONS.length];
+                {FLINDERS_HIGHLIGHTS.map((item) => {
+                  const Icon = item.icon;
                   return (
-                    <div
-                      key={item.title}
-                      className="observatory-panel rounded-2xl p-4"
-                    >
+                    <div key={item.title} className="observatory-panel rounded-2xl p-4">
                       <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
                         <Icon className="h-4 w-4 shrink-0 text-accent" />
                         <span>{item.title}</span>
@@ -215,10 +299,10 @@ export default function HomePage() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-2xl">
             <div className="font-mono text-xs tracking-[0.2em] text-accent uppercase">
-              {homeContent.services.sectionLabel}
+              Services
             </div>
             <h2 className="mt-3 text-balance font-serif text-4xl leading-[1.08] tracking-tight text-foreground sm:text-5xl">
-              {homeContent.services.heading}
+              From Dark-Sky Telescopes to the Edge of Space
             </h2>
           </div>
           <Link
@@ -231,9 +315,8 @@ export default function HomePage() {
         </div>
 
         <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-6">
-          {homeContent.services.items.map((service, idx) => {
+          {HOME_SERVICES.map((service, idx) => {
             const isSecondRow = idx >= 3;
-            const imagePosition = SERVICE_IMAGE_POSITION[service.id] ?? "object-center";
 
             return (
               <SpotlightCard
@@ -255,7 +338,7 @@ export default function HomePage() {
                           ? "(max-width: 768px) 100vw, 50vw"
                           : "(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                       }
-                      className={`object-cover ${imagePosition} transition-transform duration-700 group-hover:scale-105`}
+                      className={`object-cover ${service.imagePosition} transition-transform duration-700 group-hover:scale-105`}
                     />
                     <div className="absolute inset-0 bg-linear-to-t from-background/95 via-background/20 to-transparent" />
                     <span className="absolute top-3.5 left-3.5 rounded-full border border-border/80 bg-background/75 px-3 py-1 font-mono text-[10px] tracking-[0.14em] text-accent uppercase backdrop-blur-md">
@@ -299,17 +382,22 @@ export default function HomePage() {
             </div>
 
             <blockquote className="mt-6 font-serif text-xl leading-[1.55] text-foreground/95 italic sm:text-2xl lg:text-[1.65rem]">
-              &ldquo;{homeContent.testimonial.quote}&rdquo;
+              &ldquo;Stellar Science is the perfect addition to complement a range of science
+              curriculums and school camps. The team is highly professional, knowledgeable and
+              engaging for students and teachers alike. I have experienced the astronomy program at
+              our annual school camp multiple times and have been fascinated and impressed each and
+              every time. The telescopes are easy for all students to operate and allow the viewing
+              of a range of stars, galactic clusters and planets. If you are looking for something
+              out of the ordinary (or out of this world) to create a memorable camp experience for
+              your students, I highly recommend Stellar Science!&rdquo;
             </blockquote>
 
             <div aria-hidden="true" className="mx-auto mt-8 h-px w-12 bg-accent/50" />
 
             <div className="mt-5">
-              <div className="text-sm font-semibold text-foreground">
-                {homeContent.testimonial.author}
-              </div>
+              <div className="text-sm font-semibold text-foreground">Ashlea Wellington</div>
               <div className="mt-1 font-mono text-[11px] tracking-[0.18em] text-accent uppercase">
-                {homeContent.testimonial.role}
+                Teacher
               </div>
             </div>
           </div>
@@ -319,16 +407,14 @@ export default function HomePage() {
       {/* About Us & Closing Call-to-Action */}
       <section className="mx-auto max-w-7xl border-t border-border/40 px-4 pt-24 pb-4 sm:px-6 sm:pt-28 lg:px-8">
         <div className="max-w-2xl">
-          <div className="font-mono text-xs tracking-[0.2em] text-accent uppercase">
-            {homeContent.about.sectionLabel}
-          </div>
+          <div className="font-mono text-xs tracking-[0.2em] text-accent uppercase">About Us</div>
           <h2 className="mt-3 text-balance font-serif text-4xl leading-[1.08] tracking-tight text-foreground sm:text-5xl">
-            {homeContent.about.heading}
+            Led by Scientists. Built to Inspire.
           </h2>
         </div>
 
         <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
-          {homeContent.about.pillars.map((pillar, idx) => (
+          {ABOUT_PILLARS.map((pillar, idx) => (
             <SpotlightCard key={pillar.title} className="p-7 sm:p-8">
               <div className="font-mono text-xs tracking-[0.2em] text-accent/80">
                 0{idx + 1}
