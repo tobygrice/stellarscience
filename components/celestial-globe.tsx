@@ -16,6 +16,7 @@ import {
   mulberry32,
   OBLIQUITY_J2000_RAD,
   raDecToCartesian,
+  type SaturnEphemeris,
 } from "@/lib/astronomy";
 import {
   CATALOG_STARS,
@@ -34,6 +35,8 @@ interface SkyTarget {
   distance: string;
   raDeg: number;
   decDeg: number;
+  beaconRadius: number;
+  hasRings?: boolean;
   constellationId?: string;
   note: string;
 }
@@ -41,43 +44,60 @@ interface SkyTarget {
 // Stable reference date for SSR hydration; updated to live client time on mount.
 const SSR_FALLBACK_DATE = new Date("2026-12-19T12:00:00Z");
 
-const STATIC_TARGETS = {
-  crux: {
-    id: "crux",
-    name: "Southern Cross",
-    designation: "Crux · α–ε Crucis",
-    type: "Constellation",
-    distance: "321 ly (α Cru)",
-    raDeg: hmsToDeg(12, 29, 0),
-    decDeg: -60.2,
-    constellationId: "crux",
-    note: "Iconic southern navigation asterism embedded in the Milky Way — extend the long axis from Gacrux through Acrux ~4.5× to locate the South Celestial Pole.",
-  },
-  omega: {
-    id: "omega",
-    name: "Omega Centauri",
-    designation: "NGC 5139 · Centaurus",
-    type: "Globular Cluster",
-    distance: "17,090 ly",
-    raDeg: hmsToDeg(13, 26, 47.3),
-    decDeg: -47.4795,
-    constellationId: "centaurus",
-    note: "Over 10 million ancient stars packed into a sparkling sphere just 16° north-east of Crux — naked-eye visible under dark Flinders skies.",
-  },
-  orion: {
-    id: "orion",
-    name: "Orion Nebula",
-    designation: "Messier 42 · Orion",
-    type: "Diffuse Nebula",
-    distance: "1,344 ly",
-    raDeg: hmsToDeg(5, 35, 17.3),
-    decDeg: -5.3911,
-    constellationId: "orion",
-    note: "Active stellar nursery nestled in Orion's Sword just south of the Celestial Equator, backlit by the young Trapezium star cluster.",
-  },
-} as const;
-
 const SPHERE_RADIUS = 2.05;
+
+function buildTargets(saturn: SaturnEphemeris): readonly SkyTarget[] {
+  return [
+    {
+      id: "crux",
+      name: "Southern Cross",
+      designation: "Crux · α–ε Crucis",
+      type: "Constellation",
+      distance: "321 ly (α Cru)",
+      raDeg: hmsToDeg(12, 29, 0),
+      decDeg: -60.2,
+      beaconRadius: SPHERE_RADIUS + 0.015,
+      constellationId: "crux",
+      note: "Iconic southern navigation asterism in the Milky Way — extend Gacrux through Acrux ~4.5× to find the South Celestial Pole.",
+    },
+    {
+      id: "saturn",
+      name: "Rings of Saturn",
+      designation: `Sol VI · In ${saturn.constellation} (${saturn.dateLabel})`,
+      type: "Planet · Live",
+      distance: `${saturn.distanceBillionKm.toFixed(2)}B km (${saturn.distanceAU.toFixed(2)} AU)`,
+      raDeg: saturn.raDeg,
+      decDeg: saturn.decDeg,
+      beaconRadius: SPHERE_RADIUS + 0.1,
+      hasRings: true,
+      note: "Live J2000 position along the Ecliptic — razor-sharp planetary rings visible through our 10-inch Dobsonian telescopes.",
+    },
+    {
+      id: "omega",
+      name: "Omega Centauri",
+      designation: "NGC 5139 · Centaurus",
+      type: "Globular Cluster",
+      distance: "17,090 ly",
+      raDeg: hmsToDeg(13, 26, 47.3),
+      decDeg: -47.4795,
+      beaconRadius: SPHERE_RADIUS + 0.015,
+      constellationId: "centaurus",
+      note: "Over 10 million ancient stars packed into a sparkling sphere just 16° north-east of Crux — naked-eye visible in dark Flinders skies.",
+    },
+    {
+      id: "orion",
+      name: "Orion Nebula",
+      designation: "Messier 42 · Orion",
+      type: "Diffuse Nebula",
+      distance: "1,344 ly",
+      raDeg: hmsToDeg(5, 35, 17.3),
+      decDeg: -5.3911,
+      beaconRadius: SPHERE_RADIUS + 0.015,
+      constellationId: "orion",
+      note: "Active stellar nursery nestled in Orion's Sword just south of the Celestial Equator, backlit by the young Trapezium cluster.",
+    },
+  ];
+}
 
 const STAR_VERTEX_SHADER = /* glsl */ `
   attribute float aSize;
@@ -310,38 +330,20 @@ export function CelestialGlobe() {
   }, []);
 
   const saturn = useMemo(() => computeSaturnEphemeris(ephemerisDate), [ephemerisDate]);
-
-  const targets: readonly SkyTarget[] = useMemo(
-    () => [
-      STATIC_TARGETS.crux,
-      {
-        id: "saturn",
-        name: "Rings of Saturn",
-        designation: `Sol VI · In ${saturn.constellation} (${saturn.dateLabel})`,
-        type: "Planet · Live",
-        distance: `${saturn.distanceBillionKm.toFixed(2)}B km (${saturn.distanceAU.toFixed(2)} AU)`,
-        raDeg: saturn.raDeg,
-        decDeg: saturn.decDeg,
-        note: "Live J2000 position computed along the Ecliptic — razor-sharp planetary rings visible through our 10-inch Dobsonian reflecting telescopes.",
-      },
-      STATIC_TARGETS.omega,
-      STATIC_TARGETS.orion,
-    ],
-    [saturn]
-  );
-
+  const targets = useMemo(() => buildTargets(saturn), [saturn]);
   const selectedTarget = useMemo(
     () => targets.find((t) => t.id === selectedId) ?? targets[0],
     [targets, selectedId]
   );
 
+  const initialTargetsRef = useRef(targets);
   const selectedIdRef = useRef(selectedTarget.id);
   const viewModeRef = useRef<ViewMode>(viewMode);
   const nightVisionRef = useRef(nightVision);
   const saturnCoordsRef = useRef({ raDeg: saturn.raDeg, decDeg: saturn.decDeg });
   const targetSkyRef = useRef({
-    raRad: STATIC_TARGETS.crux.raDeg * DEG2RAD,
-    decRad: STATIC_TARGETS.crux.decDeg * DEG2RAD,
+    raRad: targets[0].raDeg * DEG2RAD,
+    decRad: targets[0].decDeg * DEG2RAD,
   });
   const pauseAutoRotateUntilRef = useRef(0);
 
@@ -383,11 +385,13 @@ export function CelestialGlobe() {
     if (!container) return;
 
     const width = container.clientWidth || 480;
-    const height = container.clientHeight || 420;
+    const height = container.clientHeight || 460;
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(44, width / height, 0.05, 100);
-    camera.position.set(0, 0, 5.5);
+    const computeGlobeCamZ = (aspect: number) => (aspect < 1 ? 6.9 / Math.max(0.65, aspect) : 6.9);
+    const initialCamZ = computeGlobeCamZ(width / height);
+    camera.position.set(0, 0, initialCamZ);
 
     let renderer: THREE.WebGLRenderer;
     try {
@@ -402,7 +406,10 @@ export function CelestialGlobe() {
     }
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     renderer.setPixelRatio(dpr);
-    renderer.setSize(width, height);
+    renderer.setSize(width, height, false);
+    renderer.domElement.style.display = "block";
+    renderer.domElement.style.width = "100%";
+    renderer.domElement.style.height = "100%";
     container.appendChild(renderer.domElement);
 
     const rootGroup = new THREE.Group();
@@ -436,8 +443,8 @@ export function CelestialGlobe() {
 
     // Polar axis rod & South/North Celestial Pole markers
     const axisGeo = new THREE.BufferGeometry().setFromPoints([
-      new THREE.Vector3(0, -SPHERE_RADIUS - 0.24, 0),
-      new THREE.Vector3(0, SPHERE_RADIUS + 0.24, 0),
+      new THREE.Vector3(0, -SPHERE_RADIUS - 0.16, 0),
+      new THREE.Vector3(0, SPHERE_RADIUS + 0.16, 0),
     ]);
     const axisMat = new THREE.LineBasicMaterial({
       color: 0x74c5ff,
@@ -503,7 +510,7 @@ export function CelestialGlobe() {
       fragmentShader: STAR_FRAGMENT_SHADER,
       uniforms: {
         uPixelRatio: { value: dpr },
-        uSizeScale: { value: 1.0 },
+        uSizeScale: { value: 1.28 },
         uNightVision: { value: nightVisionRef.current ? 1.0 : 0.0 },
         uOpacity: { value: 0.96 },
       },
@@ -589,41 +596,15 @@ export function CelestialGlobe() {
       ringMat?: THREE.MeshBasicMaterial;
     }
 
-    const beaconDefs: { id: string; raDeg: number; decDeg: number; constellationId?: string }[] = [
-      {
-        id: "crux",
-        raDeg: STATIC_TARGETS.crux.raDeg,
-        decDeg: STATIC_TARGETS.crux.decDeg,
-        constellationId: "crux",
-      },
-      {
-        id: "saturn",
-        raDeg: saturnCoordsRef.current.raDeg,
-        decDeg: saturnCoordsRef.current.decDeg,
-      },
-      {
-        id: "omega",
-        raDeg: STATIC_TARGETS.omega.raDeg,
-        decDeg: STATIC_TARGETS.omega.decDeg,
-        constellationId: "centaurus",
-      },
-      {
-        id: "orion",
-        raDeg: STATIC_TARGETS.orion.raDeg,
-        decDeg: STATIC_TARGETS.orion.decDeg,
-        constellationId: "orion",
-      },
-    ];
-
-    const placeBeacon = (group: THREE.Group, raDeg: number, decDeg: number, r = SPHERE_RADIUS + 0.015) => {
+    const placeBeacon = (group: THREE.Group, raDeg: number, decDeg: number, r: number) => {
       const p = raDecToCartesian(raDeg, decDeg, r);
       group.position.set(p.x, p.y, p.z);
       group.lookAt(0, 0, 0);
     };
 
-    const beacons: BeaconEntry[] = beaconDefs.map((b) => {
+    const beacons: BeaconEntry[] = initialTargetsRef.current.map((t) => {
       const group = new THREE.Group();
-      placeBeacon(group, b.raDeg, b.decDeg, b.id === "saturn" ? SPHERE_RADIUS + 0.1 : SPHERE_RADIUS + 0.015);
+      placeBeacon(group, t.raDeg, t.decDeg, t.beaconRadius);
       rootGroup.add(group);
 
       const dotMat = new THREE.MeshBasicMaterial({ color: 0xf5ba68 });
@@ -642,7 +623,7 @@ export function CelestialGlobe() {
       disposables.push(haloMat);
 
       let ringMat: THREE.MeshBasicMaterial | undefined;
-      if (b.id === "saturn") {
+      if (t.hasRings) {
         ringMat = new THREE.MeshBasicMaterial({
           color: 0xf6d598,
           side: THREE.DoubleSide,
@@ -656,7 +637,7 @@ export function CelestialGlobe() {
         disposables.push(ringMat);
       }
 
-      return { id: b.id, constellationId: b.constellationId, group, dot, halo, dotMat, haloMat, ringMat };
+      return { id: t.id, constellationId: t.constellationId, group, dot, halo, dotMat, haloMat, ringMat };
     });
 
     const saturnBeacon = beacons.find((b) => b.id === "saturn")!;
@@ -667,7 +648,7 @@ export function CelestialGlobe() {
     let lastY = 0;
     let currentRa = targetSkyRef.current.raRad;
     let currentDec = targetSkyRef.current.decRad;
-    let currentCamZ = 5.5;
+    let currentCamZ = initialCamZ;
     let currentFov = 44;
     let prevMode: ViewMode = viewModeRef.current;
 
@@ -714,9 +695,13 @@ export function CelestialGlobe() {
       if (!w || !h) return;
       const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
       camera.aspect = w / h;
+      if (viewModeRef.current !== "sky") {
+        currentCamZ = computeGlobeCamZ(camera.aspect);
+        camera.position.z = currentCamZ;
+      }
       camera.updateProjectionMatrix();
       renderer.setPixelRatio(nextDpr);
-      renderer.setSize(w, h);
+      renderer.setSize(w, h, false);
       starMat.uniforms.uPixelRatio.value = nextDpr;
     };
     const ro = new ResizeObserver(onResize);
@@ -791,11 +776,12 @@ export function CelestialGlobe() {
       }
 
       const isSky = viewModeRef.current === "sky";
+      const globeCamZ = computeGlobeCamZ(camera.aspect);
 
       // Clean optical transition when toggling between External Globe and From-Earth Sky View
       if (viewModeRef.current !== prevMode) {
         prevMode = viewModeRef.current;
-        currentCamZ = isSky ? 0.01 : 6.2;
+        currentCamZ = isSky ? 0.01 : globeCamZ + 0.7;
         currentFov = isSky ? 68 : 44;
         camera.position.z = currentCamZ;
         camera.fov = currentFov;
@@ -811,7 +797,7 @@ export function CelestialGlobe() {
       currentRa += (targetSkyRef.current.raRad - currentRa) * damp;
       currentDec += (targetSkyRef.current.decRad - currentDec) * damp;
 
-      const goalCamZ = isSky ? 0.01 : 5.5;
+      const goalCamZ = isSky ? 0.01 : globeCamZ;
       const goalFov = isSky ? 56 : 44;
       currentCamZ += (goalCamZ - currentCamZ) * damp;
       currentFov += (goalFov - currentFov) * damp;
@@ -825,7 +811,7 @@ export function CelestialGlobe() {
       coreMesh.visible = !isSky;
       coreMat.opacity = isSky ? 0 : 0.78;
       axisLine.visible = !isSky;
-      starMat.uniforms.uSizeScale.value = isSky ? 0.74 : 1.0;
+      starMat.uniforms.uSizeScale.value = isSky ? 0.74 : 1.28;
 
       // Exact Euler rotation (order "XYZ": Ry first, Rx second):
       //   Globe mode (external, target on +Z): Ry(-π/2 - RA), Rx(+Dec)
@@ -903,7 +889,7 @@ export function CelestialGlobe() {
     <div className="observatory-panel relative overflow-hidden rounded-3xl">
       <div className="grid grid-cols-1 lg:grid-cols-12">
         <div
-          className="relative h-[340px] sm:h-[400px] lg:col-span-7 lg:h-[460px]"
+          className="relative h-[380px] sm:h-[440px] lg:col-span-7 lg:h-auto lg:min-h-[480px]"
           style={{
             background:
               "radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--cosmos-glow) 55%, transparent) 0%, transparent 66%)",
@@ -912,7 +898,7 @@ export function CelestialGlobe() {
           <div
             ref={mountRef}
             role="img"
-            className="h-full w-full touch-none cursor-grab active:cursor-grabbing"
+            className="absolute inset-0 touch-none cursor-grab active:cursor-grabbing"
             aria-label="Interactive J2000 3D Celestial Sphere with verified Southern Hemisphere constellations and live Saturn ephemeris"
           />
           {webglUnavailable ? (
@@ -1028,31 +1014,45 @@ export function CelestialGlobe() {
             </div>
           </div>
 
-          <div className="mt-6 rounded-2xl border border-border/80 bg-background/65 p-4">
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0">
-                <span className="flex items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-foreground">
-                  <Sparkles className="h-3.5 w-3.5 shrink-0 text-accent-warm" />
-                  {selectedTarget.name}
-                </span>
-                <div className="mt-0.5 truncate font-mono text-[11px] text-accent">
-                  {selectedTarget.designation}
+          {/* Stacked grid cell locks card height to the tallest target so switching targets never resizes the 3D viewport */}
+          <div className="mt-6 grid rounded-2xl border border-border/80 bg-background/65 p-4">
+            {targets.map((target) => {
+              const isSelected = target.id === selectedTarget.id;
+              return (
+                <div
+                  key={target.id}
+                  aria-hidden={!isSelected}
+                  className={`col-start-1 row-start-1 ${
+                    isSelected ? "visible" : "invisible pointer-events-none select-none"
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <span className="flex items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-foreground">
+                        <Sparkles className="h-3.5 w-3.5 shrink-0 text-accent-warm" />
+                        {target.name}
+                      </span>
+                      <div className="mt-0.5 truncate font-mono text-[11px] text-accent">
+                        {target.designation}
+                      </div>
+                    </div>
+                    <span className="shrink-0 whitespace-nowrap font-mono text-xs tabular-nums text-accent-warm">
+                      {target.distance}
+                    </span>
+                  </div>
+
+                  <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border/50 pt-2 font-mono text-[10px] tabular-nums text-muted">
+                    <span>RA {formatRA(target.raDeg)}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>Dec {formatDec(target.decDeg)}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>Epoch J2000</span>
+                  </div>
+
+                  <p className="mt-2 text-xs leading-relaxed text-muted">{target.note}</p>
                 </div>
-              </div>
-              <span className="shrink-0 whitespace-nowrap font-mono text-xs tabular-nums text-accent-warm">
-                {selectedTarget.distance}
-              </span>
-            </div>
-
-            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border/50 pt-2 font-mono text-[10px] tabular-nums text-muted">
-              <span>RA {formatRA(selectedTarget.raDeg)}</span>
-              <span aria-hidden="true">·</span>
-              <span>Dec {formatDec(selectedTarget.decDeg)}</span>
-              <span aria-hidden="true">·</span>
-              <span>Epoch J2000</span>
-            </div>
-
-            <p className="mt-2 text-xs leading-relaxed text-muted">{selectedTarget.note}</p>
+              );
+            })}
           </div>
         </div>
       </div>
