@@ -53,6 +53,7 @@ export function Navbar() {
 
   const openDropdown = menuState.path === pathname ? menuState.dropdown : null;
   const mobileOpen = menuState.path === pathname ? menuState.mobile : false;
+  const [scrolled, setScrolled] = useState(false);
 
   const headerRef = useRef<HTMLElement | null>(null);
   const closeTimerRef = useRef<number | null>(null);
@@ -114,21 +115,32 @@ export function Navbar() {
         setMenuState((prev) => ({ ...prev, dropdown: null, mobile: false }));
       }
     };
+    const syncScroll = () => setScrolled(window.scrollY > 24);
+    const rafId = window.requestAnimationFrame(syncScroll);
+
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("scroll", syncScroll, { passive: true });
     return () => {
       cancelCloseTimer();
+      window.cancelAnimationFrame(rafId);
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("scroll", syncScroll);
     };
   }, []);
 
   const isBookingActive = pathname === "/book-online";
+  const isHeroTop = pathname === "/" && !scrolled && !mobileOpen && openDropdown === null;
 
   return (
     <header
       ref={headerRef}
-      className="sticky top-0 z-40 w-full border-b border-border/60 bg-background/75 backdrop-blur-xl"
+      className={`sticky top-0 z-40 w-full border-b transition-[background-color,border-color,backdrop-filter] duration-300 ${
+        isHeroTop
+          ? "border-transparent bg-transparent backdrop-blur-none"
+          : "border-border/60 bg-background/80 backdrop-blur-xl"
+      }`}
     >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link

@@ -90,6 +90,22 @@ html[data-night-vision="true"] {
   }
 }
 
+@keyframes scroll-cue-drift {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translateY(4px);
+    opacity: 1;
+  }
+}
+
+.animate-scroll-cue {
+  animation: scroll-cue-drift 2.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
 /* Native React 19.3 View Transitions */
 ::view-transition-old(root),
 ::view-transition-new(root) {
@@ -100,6 +116,10 @@ html[data-night-vision="true"] {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .animate-scroll-cue {
+    animation: none;
   }
 
   ::view-transition-old(root),

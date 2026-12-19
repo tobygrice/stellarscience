@@ -167,14 +167,14 @@ export function BortleSkySlider() {
         </span>
       </div>
 
-      <div className="relative h-[280px] w-full select-none sm:h-[340px]">
+      <div className="relative h-[300px] w-full select-none sm:h-[380px] lg:h-[420px]">
         <canvas ref={canvasRef} className="block h-full w-full" />
 
-        <div className="pointer-events-none absolute bottom-3 left-3 whitespace-nowrap rounded-lg border border-accent-warm/35 bg-black/65 px-2.5 py-1 font-mono text-[11px] text-accent-warm backdrop-blur-md">
+        <div className="pointer-events-none absolute bottom-3.5 left-3.5 whitespace-nowrap rounded-lg border border-accent-warm/35 bg-background/75 px-3 py-1 font-mono text-[11px] text-accent-warm backdrop-blur-md">
           City · Bortle 8
         </div>
 
-        <div className="pointer-events-none absolute right-3 bottom-3 whitespace-nowrap rounded-lg border border-accent/40 bg-black/65 px-2.5 py-1 font-mono text-[11px] text-accent backdrop-blur-md">
+        <div className="pointer-events-none absolute right-3.5 bottom-3.5 whitespace-nowrap rounded-lg border border-accent/40 bg-background/75 px-3 py-1 font-mono text-[11px] text-accent backdrop-blur-md">
           Flinders Ranges · Bortle 1
         </div>
 

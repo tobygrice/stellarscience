@@ -63,6 +63,7 @@ export function CelestialGlobe() {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const { nightVision } = useObservatory();
   const [selectedTarget, setSelectedTarget] = useState<SkyTarget>(SKY_TARGETS[0]);
+  const [webglUnavailable, setWebglUnavailable] = useState(false);
   const selectedIdRef = useRef(SKY_TARGETS[0].id);
   const targetAnglesRef = useRef({ yaw: SKY_TARGETS[0].yaw, pitch: SKY_TARGETS[0].pitch });
   const pauseAutoRotateUntilRef = useRef(0);
@@ -93,11 +94,17 @@ export function CelestialGlobe() {
     const camera = new THREE.PerspectiveCamera(44, width / height, 0.1, 100);
     camera.position.set(0, 0, 5.5);
 
-    const renderer = new THREE.WebGLRenderer({
-      antialias: true,
-      alpha: true,
-      powerPreference: "high-performance",
-    });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: true,
+        powerPreference: "high-performance",
+      });
+    } catch {
+      const rafFallback = window.requestAnimationFrame(() => setWebglUnavailable(true));
+      return () => window.cancelAnimationFrame(rafFallback);
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(width, height);
     container.appendChild(renderer.domElement);
@@ -397,17 +404,34 @@ export function CelestialGlobe() {
   return (
     <div className="observatory-panel relative overflow-hidden rounded-3xl">
       <div className="grid grid-cols-1 lg:grid-cols-12">
-        <div className="relative h-[340px] sm:h-[400px] lg:col-span-7 lg:h-[440px]">
+        <div
+          className="relative h-[340px] sm:h-[400px] lg:col-span-7 lg:h-[460px]"
+          style={{
+            background:
+              "radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--cosmos-glow) 55%, transparent) 0%, transparent 66%)",
+          }}
+        >
           <div
             ref={mountRef}
             role="img"
             className="h-full w-full touch-none cursor-grab active:cursor-grabbing"
             aria-label="Interactive 3D Southern Hemisphere Celestial Sphere"
           />
-          <div className="pointer-events-none absolute top-4 left-4 inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-border bg-background/70 px-3 py-1 font-mono text-[10px] tracking-[0.16em] text-muted uppercase backdrop-blur-md">
-            <Move3d className="h-3.5 w-3.5 shrink-0 text-accent" />
-            Drag to rotate
-          </div>
+          {webglUnavailable ? (
+            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full border border-border-strong bg-background/75 text-accent">
+                <Compass className="h-6 w-6" />
+              </div>
+              <p className="mt-4 max-w-xs font-mono text-xs tracking-[0.14em] text-muted uppercase">
+                Interactive 3D view requires WebGL — browse targets to preview
+              </p>
+            </div>
+          ) : (
+            <div className="pointer-events-none absolute top-4 left-4 inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-border/80 bg-background/75 px-3 py-1 font-mono text-[10px] tracking-[0.16em] text-muted uppercase backdrop-blur-md">
+              <Move3d className="h-3.5 w-3.5 shrink-0 text-accent" />
+              Drag to rotate
+            </div>
+          )}
         </div>
 
         <div className="flex flex-col justify-between border-t border-border p-6 sm:p-8 lg:col-span-5 lg:border-t-0 lg:border-l">
@@ -416,14 +440,14 @@ export function CelestialGlobe() {
               <Compass className="h-4 w-4 shrink-0" />
               Southern Sky Targets
             </div>
-            <h3 className="mt-2 font-serif text-3xl text-foreground">
+            <h3 className="mt-2.5 font-serif text-3xl tracking-tight text-foreground sm:text-4xl">
               What You&apos;ll Observe
             </h3>
-            <p className="mt-2 text-sm text-muted">
+            <p className="mt-2.5 text-sm leading-relaxed text-muted">
               Select a target to slew the 3D celestial sphere and preview objects viewed through our telescopes.
             </p>
 
-            <div className="mt-5 grid grid-cols-2 gap-2.5">
+            <div className="mt-6 grid grid-cols-2 gap-2.5">
               {SKY_TARGETS.map((target) => {
                 const active = target.id === selectedTarget.id;
                 return (
@@ -450,7 +474,7 @@ export function CelestialGlobe() {
             </div>
           </div>
 
-          <div className="mt-6 rounded-2xl border border-border bg-background/60 p-4">
+          <div className="mt-6 rounded-2xl border border-border/80 bg-background/65 p-4">
             <div className="flex items-start justify-between gap-2">
               <div>
                 <span className="flex items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-foreground">
@@ -461,7 +485,7 @@ export function CelestialGlobe() {
                   {selectedTarget.designation}
                 </div>
               </div>
-              <span className="whitespace-nowrap font-mono text-xs text-accent-warm">
+              <span className="whitespace-nowrap font-mono text-xs tabular-nums text-accent-warm">
                 {selectedTarget.distance}
               </span>
             </div>
