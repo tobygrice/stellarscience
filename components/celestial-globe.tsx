@@ -1,9 +1,30 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { Compass, Move3d, Sparkles } from "lucide-react";
+import { Compass, Eye, Globe, Move3d, Sparkles } from "lucide-react";
 import { useObservatory } from "./observatory-context";
+import {
+  angularSeparationDeg,
+  bvToRgb,
+  computeSaturnEphemeris,
+  DEG2RAD,
+  formatDec,
+  formatRA,
+  galacticToEquatorial,
+  hmsToDeg,
+  mulberry32,
+  OBLIQUITY_J2000_RAD,
+  raDecToCartesian,
+} from "@/lib/astronomy";
+import {
+  CATALOG_STARS,
+  CONSTELLATION_FIGURES,
+  DEEP_SKY_OBJECTS,
+  STAR_BY_ID,
+} from "@/lib/star-catalog";
+
+type ViewMode = "globe" | "sky";
 
 interface SkyTarget {
   id: string;
@@ -11,76 +32,350 @@ interface SkyTarget {
   designation: string;
   type: string;
   distance: string;
-  pitch: number;
-  yaw: number;
+  raDeg: number;
+  decDeg: number;
+  constellationId?: string;
   note: string;
 }
 
-const SKY_TARGETS: SkyTarget[] = [
-  {
+// Stable reference date for SSR hydration; updated to live client time on mount.
+const SSR_FALLBACK_DATE = new Date("2026-12-19T12:00:00Z");
+
+const STATIC_TARGETS = {
+  crux: {
     id: "crux",
     name: "Southern Cross",
-    designation: "Crux · α Crucis",
+    designation: "Crux · α–ε Crucis",
     type: "Constellation",
-    distance: "320 ly",
-    pitch: -0.45,
-    yaw: 0.4,
-    note: "Iconic southern navigation asterism — point south straight from Gacrux through Acrux.",
+    distance: "321 ly (α Cru)",
+    raDeg: hmsToDeg(12, 29, 0),
+    decDeg: -60.2,
+    constellationId: "crux",
+    note: "Iconic southern navigation asterism embedded in the Milky Way — extend the long axis from Gacrux through Acrux ~4.5× to locate the South Celestial Pole.",
   },
-  {
-    id: "saturn",
-    name: "Rings of Saturn",
-    designation: "Sol VI · Gas Giant",
-    type: "Planet",
-    distance: "1.34 billion km",
-    pitch: 0.15,
-    yaw: 1.75,
-    note: "Razor-sharp planetary rings visible through our 10-inch Dobsonian reflecting telescopes.",
-  },
-  {
+  omega: {
     id: "omega",
     name: "Omega Centauri",
-    designation: "NGC 5139",
+    designation: "NGC 5139 · Centaurus",
     type: "Globular Cluster",
     distance: "17,090 ly",
-    pitch: -0.25,
-    yaw: 3.1,
-    note: "Over 10 million ancient stars packed into a sparkling sphere — breathtaking in dark Flinders skies.",
+    raDeg: hmsToDeg(13, 26, 47.3),
+    decDeg: -47.4795,
+    constellationId: "centaurus",
+    note: "Over 10 million ancient stars packed into a sparkling sphere just 16° north-east of Crux — naked-eye visible under dark Flinders skies.",
   },
-  {
+  orion: {
     id: "orion",
     name: "Orion Nebula",
-    designation: "Messier 42",
+    designation: "Messier 42 · Orion",
     type: "Diffuse Nebula",
     distance: "1,344 ly",
-    pitch: 0.28,
-    yaw: 4.5,
-    note: "Active stellar nursery where new stars and planetary systems are being forged right now.",
+    raDeg: hmsToDeg(5, 35, 17.3),
+    decDeg: -5.3911,
+    constellationId: "orion",
+    note: "Active stellar nursery nestled in Orion's Sword just south of the Celestial Equator, backlit by the young Trapezium star cluster.",
   },
-];
+} as const;
+
+const SPHERE_RADIUS = 2.05;
+
+const STAR_VERTEX_SHADER = /* glsl */ `
+  attribute float aSize;
+  attribute vec3 aColor;
+  varying vec3 vColor;
+  uniform float uPixelRatio;
+  uniform float uSizeScale;
+  void main() {
+    vColor = aColor;
+    vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+    gl_Position = projectionMatrix * mvPosition;
+    float dist = max(0.5, -mvPosition.z);
+    gl_PointSize = clamp(aSize * uPixelRatio * uSizeScale * (4.6 / dist), 1.0, 26.0);
+  }
+`;
+
+const STAR_FRAGMENT_SHADER = /* glsl */ `
+  varying vec3 vColor;
+  uniform float uNightVision;
+  uniform float uOpacity;
+  void main() {
+    vec2 uv = gl_PointCoord - vec2(0.5);
+    float r = length(uv) * 2.0;
+    if (r > 1.0) discard;
+    float core = exp(-r * r * 6.5);
+    float halo = exp(-r * r * 2.1) * 0.45;
+    float alpha = clamp((core + halo) * uOpacity, 0.0, 1.0);
+    float lum = dot(vColor, vec3(0.299, 0.587, 0.114));
+    vec3 nvColor = vec3(1.0, 0.34, 0.28) * (0.45 + 0.55 * lum);
+    vec3 finalColor = mix(vColor, nvColor, uNightVision);
+    gl_FragColor = vec4(finalColor, alpha);
+  }
+`;
+
+function createSoftGlowTexture(): THREE.CanvasTexture {
+  const size = 128;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    const grad = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+    grad.addColorStop(0, "rgba(255, 255, 255, 0.95)");
+    grad.addColorStop(0.28, "rgba(255, 255, 255, 0.45)");
+    grad.addColorStop(0.65, "rgba(255, 255, 255, 0.1)");
+    grad.addColorStop(1, "rgba(255, 255, 255, 0)");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, size, size);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function buildGraticuleGeometry(radius: number): THREE.BufferGeometry {
+  const verts: number[] = [];
+
+  // 12 Right Ascension hour circles (every 2 hours = 30°) from Dec -80° to +80°
+  for (let raH = 0; raH < 24; raH += 2) {
+    const raDeg = raH * 15;
+    const steps = 40;
+    for (let i = 0; i < steps; i++) {
+      const dec1 = -80 + (160 * i) / steps;
+      const dec2 = -80 + (160 * (i + 1)) / steps;
+      const p1 = raDecToCartesian(raDeg, dec1, radius);
+      const p2 = raDecToCartesian(raDeg, dec2, radius);
+      verts.push(p1.x, p1.y, p1.z, p2.x, p2.y, p2.z);
+    }
+  }
+
+  // Declination parallels at -60°, -30°, +30°, +60°
+  for (const decDeg of [-60, -30, 30, 60]) {
+    const steps = 72;
+    for (let i = 0; i < steps; i++) {
+      const ra1 = (360 * i) / steps;
+      const ra2 = (360 * (i + 1)) / steps;
+      const p1 = raDecToCartesian(ra1, decDeg, radius);
+      const p2 = raDecToCartesian(ra2, decDeg, radius);
+      verts.push(p1.x, p1.y, p1.z, p2.x, p2.y, p2.z);
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(verts, 3));
+  return geo;
+}
+
+function buildGalacticPlaneCurve(radius: number): THREE.BufferGeometry {
+  const verts: number[] = [];
+  const steps = 144;
+  for (let i = 0; i < steps; i++) {
+    const l1 = (360 * i) / steps;
+    const l2 = (360 * (i + 1)) / steps;
+    const eq1 = galacticToEquatorial(l1, 0);
+    const eq2 = galacticToEquatorial(l2, 0);
+    const p1 = raDecToCartesian(eq1.raDeg, eq1.decDeg, radius);
+    const p2 = raDecToCartesian(eq2.raDeg, eq2.decDeg, radius);
+    verts.push(p1.x, p1.y, p1.z, p2.x, p2.y, p2.z);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(verts, 3));
+  return geo;
+}
+
+function buildStarfieldGeometry(radius: number): THREE.BufferGeometry {
+  const rand = mulberry32(20260401);
+
+  const positions: number[] = [];
+  const colors: number[] = [];
+  const sizes: number[] = [];
+
+  const pushStar = (raDeg: number, decDeg: number, mag: number, rgb: readonly [number, number, number], r = radius) => {
+    const p = raDecToCartesian(raDeg, decDeg, r);
+    positions.push(p.x, p.y, p.z);
+    colors.push(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255);
+    // Pogson-calibrated visual disc radius
+    const visualSize = Math.max(1.3, 9.2 - mag * 1.45);
+    sizes.push(visualSize);
+  };
+
+  // 1. All 162 individually verified J2000 catalog stars (strictly on the celestial sphere)
+  for (const star of CATALOG_STARS) {
+    const rgb = bvToRgb(star.bv);
+    const boostSize = Math.max(2.6, 11.4 - star.mag * 1.65);
+    const p = raDecToCartesian(star.raDeg, star.decDeg, radius);
+    positions.push(p.x, p.y, p.z);
+    colors.push(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255);
+    sizes.push(boostSize);
+  }
+
+  // 2. True IAU J2000 Galactic Milky Way band (2,200 faint stars in Galactic (l, b))
+  const coalsackRa = hmsToDeg(12, 50, 0);
+  const coalsackDec = -62.5;
+  for (let i = 0; i < 2200; i++) {
+    // Realistic Galactic longitude density: brightest around Galactic Center (l=0°),
+    // Carina–Crux arm (l~295°), and Cygnus (l~75°), sparser toward Galactic Anticenter (l=180°).
+    let lDeg: number;
+    const u = rand();
+    if (u < 0.42) {
+      // Galactic bulge / Scorpius–Sagittarius–Centaurus core
+      const g = (rand() + rand() + rand() - 1.5) * 34;
+      lDeg = ((g % 360) + 360) % 360;
+    } else if (u < 0.66) {
+      // Southern Carina–Crux–Vela spiral arm
+      lDeg = 272 + (rand() + rand()) * 32;
+    } else {
+      lDeg = rand() * 360;
+    }
+
+    // Realistic Gaussian Galactic latitude profile (tighter near core, wider faint wings)
+    const distFromCenter = Math.min(lDeg, 360 - lDeg);
+    const sigmaB = distFromCenter < 35 ? 6.8 : 9.5;
+    const bDeg = ((rand() + rand() + rand() - 1.5) / 1.5) * sigmaB * 1.85;
+
+    // Great Rift dark dust lane attenuation along l = 350°..65°, |b| < 3.2°
+    const inRiftLon = lDeg > 348 || lDeg < 62;
+    if (inRiftLon && Math.abs(bDeg) < 2.8 && rand() < 0.72) {
+      continue;
+    }
+
+    const eq = galacticToEquatorial(lDeg, bDeg);
+    // Coalsack Dark Nebula attenuation right beside Acrux & Mimosa
+    if (angularSeparationDeg(eq.raDeg, eq.decDeg, coalsackRa, coalsackDec) < 3.2 && rand() < 0.88) {
+      continue;
+    }
+
+    const bv = -0.1 + rand() * 1.3;
+    const rgb = bvToRgb(bv);
+    const mag = 4.4 + Math.pow(rand(), 0.55) * 2.2;
+    // Slight warm golden glow toward the Galactic bulge
+    const bulgeBoost = distFromCenter < 25 && Math.abs(bDeg) < 7 ? 1.12 : 0.82;
+    const p = raDecToCartesian(eq.raDeg, eq.decDeg, radius - 0.008);
+    positions.push(p.x, p.y, p.z);
+    colors.push(
+      Math.min(1, (rgb[0] / 255) * bulgeBoost),
+      Math.min(1, (rgb[1] / 255) * bulgeBoost),
+      Math.min(1, (rgb[2] / 255) * bulgeBoost)
+    );
+    sizes.push(Math.max(1.2, (5.4 - mag * 0.62) * (distFromCenter < 25 ? 1.12 : 0.95)));
+  }
+
+  // 3. Large & Small Magellanic Clouds (exact J2000 positions & angular extents)
+  const clouds = [
+    { ra: hmsToDeg(5, 23, 34.5), dec: -69.756, radDeg: 4.5, count: 160, axisRatio: 0.65 },
+    { ra: hmsToDeg(0, 52, 44.8), dec: -72.829, radDeg: 2.3, count: 90, axisRatio: 0.7 },
+  ];
+  for (const cloud of clouds) {
+    const cosDec = Math.cos(cloud.dec * DEG2RAD);
+    for (let i = 0; i < cloud.count; i++) {
+      const rNorm = Math.pow(rand(), 0.75) * cloud.radDeg;
+      const ang = rand() * Math.PI * 2;
+      const dDec = rNorm * Math.sin(ang) * cloud.axisRatio;
+      const dRa = (rNorm * Math.cos(ang)) / Math.max(0.15, cosDec);
+      const p = raDecToCartesian(cloud.ra + dRa, cloud.dec + dDec, radius - 0.006);
+      positions.push(p.x, p.y, p.z);
+      colors.push(0.76, 0.87, 1.0);
+      sizes.push(1.3 + rand() * 1.6);
+    }
+  }
+
+  // 4. Equal-area isotropic faint field stars (mag 4.5–6.0) on the sphere surface
+  for (let i = 0; i < 650; i++) {
+    const raDeg = rand() * 360;
+    const decDeg = Math.asin(2 * rand() - 1) * (180 / Math.PI);
+    const bv = -0.15 + rand() * 1.45;
+    const mag = 4.5 + Math.pow(rand(), 0.6) * 1.6;
+    pushStar(raDeg, decDeg, mag, bvToRgb(bv), radius - 0.004);
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute("aColor", new THREE.Float32BufferAttribute(colors, 3));
+  geo.setAttribute("aSize", new THREE.Float32BufferAttribute(sizes, 1));
+  return geo;
+}
 
 export function CelestialGlobe() {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const { nightVision } = useObservatory();
-  const [selectedTarget, setSelectedTarget] = useState<SkyTarget>(SKY_TARGETS[0]);
+
+  const [ephemerisDate, setEphemerisDate] = useState<Date>(SSR_FALLBACK_DATE);
+  const [viewMode, setViewMode] = useState<ViewMode>("globe");
+  const [selectedId, setSelectedId] = useState<string>("crux");
   const [webglUnavailable, setWebglUnavailable] = useState(false);
-  const selectedIdRef = useRef(SKY_TARGETS[0].id);
-  const targetAnglesRef = useRef({ yaw: SKY_TARGETS[0].yaw, pitch: SKY_TARGETS[0].pitch });
-  const pauseAutoRotateUntilRef = useRef(0);
+
+  // Sync Saturn's ephemeris to live user date after hydration
+  useEffect(() => {
+    const raf = window.requestAnimationFrame(() => setEphemerisDate(new Date()));
+    return () => window.cancelAnimationFrame(raf);
+  }, []);
+
+  const saturn = useMemo(() => computeSaturnEphemeris(ephemerisDate), [ephemerisDate]);
+
+  const targets: readonly SkyTarget[] = useMemo(
+    () => [
+      STATIC_TARGETS.crux,
+      {
+        id: "saturn",
+        name: "Rings of Saturn",
+        designation: `Sol VI · In ${saturn.constellation} (${saturn.dateLabel})`,
+        type: "Planet · Live",
+        distance: `${saturn.distanceBillionKm.toFixed(2)}B km (${saturn.distanceAU.toFixed(2)} AU)`,
+        raDeg: saturn.raDeg,
+        decDeg: saturn.decDeg,
+        note: "Live J2000 position computed along the Ecliptic — razor-sharp planetary rings visible through our 10-inch Dobsonian reflecting telescopes.",
+      },
+      STATIC_TARGETS.omega,
+      STATIC_TARGETS.orion,
+    ],
+    [saturn]
+  );
+
+  const selectedTarget = useMemo(
+    () => targets.find((t) => t.id === selectedId) ?? targets[0],
+    [targets, selectedId]
+  );
+
+  const selectedIdRef = useRef(selectedTarget.id);
+  const viewModeRef = useRef<ViewMode>(viewMode);
   const nightVisionRef = useRef(nightVision);
+  const saturnCoordsRef = useRef({ raDeg: saturn.raDeg, decDeg: saturn.decDeg });
+  const targetSkyRef = useRef({
+    raRad: STATIC_TARGETS.crux.raDeg * DEG2RAD,
+    decRad: STATIC_TARGETS.crux.decDeg * DEG2RAD,
+  });
+  const pauseAutoRotateUntilRef = useRef(0);
 
   useEffect(() => {
     nightVisionRef.current = nightVision;
   }, [nightVision]);
 
-  const handleSelectTarget = (target: SkyTarget) => {
-    setSelectedTarget(target);
-    selectedIdRef.current = target.id;
-    const curYaw = targetAnglesRef.current.yaw;
-    const tau = Math.PI * 2;
-    const delta = ((((target.yaw - curYaw) % tau) + tau + Math.PI) % tau) - Math.PI;
-    targetAnglesRef.current = { yaw: curYaw + delta, pitch: target.pitch };
+  useEffect(() => {
+    viewModeRef.current = viewMode;
     pauseAutoRotateUntilRef.current = performance.now() + 4500;
+  }, [viewMode]);
+
+  useEffect(() => {
+    saturnCoordsRef.current = { raDeg: saturn.raDeg, decDeg: saturn.decDeg };
+    if (selectedIdRef.current === "saturn") {
+      targetSkyRef.current = {
+        raRad: saturn.raDeg * DEG2RAD,
+        decRad: saturn.decDeg * DEG2RAD,
+      };
+    }
+  }, [saturn]);
+
+  const handleSelectTarget = (target: SkyTarget) => {
+    setSelectedId(target.id);
+    selectedIdRef.current = target.id;
+    const curRa = targetSkyRef.current.raRad;
+    const nextRa = target.raDeg * DEG2RAD;
+    const tau = Math.PI * 2;
+    const delta = ((((nextRa - curRa) % tau) + tau + Math.PI) % tau) - Math.PI;
+    targetSkyRef.current = {
+      raRad: curRa + delta,
+      decRad: target.decDeg * DEG2RAD,
+    };
+    pauseAutoRotateUntilRef.current = performance.now() + 5500;
   };
 
   useEffect(() => {
@@ -91,7 +386,7 @@ export function CelestialGlobe() {
     const height = container.clientHeight || 420;
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(44, width / height, 0.1, 100);
+    const camera = new THREE.PerspectiveCamera(44, width / height, 0.05, 100);
     camera.position.set(0, 0, 5.5);
 
     let renderer: THREE.WebGLRenderer;
@@ -105,137 +400,276 @@ export function CelestialGlobe() {
       const rafFallback = window.requestAnimationFrame(() => setWebglUnavailable(true));
       return () => window.cancelAnimationFrame(rafFallback);
     }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    renderer.setPixelRatio(dpr);
     renderer.setSize(width, height);
     container.appendChild(renderer.domElement);
 
     const rootGroup = new THREE.Group();
-    // Euler order "XYZ" applies Ry(-yaw) first and Rx(pitch) second, slewing beacons to +Z.
+    // Euler order "XYZ" applies Ry FIRST and Rx SECOND, slewing any (RA, Dec) cleanly onto ±Z.
     rootGroup.rotation.order = "XYZ";
     scene.add(rootGroup);
 
-    // 1. Celestial Sphere Wireframe Grid
-    const sphereGeo = new THREE.SphereGeometry(2.05, 24, 16);
-    const wireGeo = new THREE.WireframeGeometry(sphereGeo);
-    const wireMat = new THREE.LineBasicMaterial({
+    const disposables: { dispose: () => void }[] = [];
+
+    // 1. Subtle Translucent Cosmic Core (in External Globe mode, gives crisp front-vs-back 3D depth)
+    const coreGeo = new THREE.SphereGeometry(SPHERE_RADIUS - 0.06, 40, 28);
+    const coreMat = new THREE.MeshBasicMaterial({
+      color: 0x030714,
+      transparent: true,
+      opacity: 0.78,
+      depthWrite: true,
+    });
+    const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+    rootGroup.add(coreMesh);
+    disposables.push(coreGeo, coreMat);
+
+    // 2. True RA/Dec Celestial Coordinate Graticule (Hour Circles & Declination Parallels)
+    const graticuleGeo = buildGraticuleGeometry(SPHERE_RADIUS + 0.005);
+    const graticuleMat = new THREE.LineBasicMaterial({
       color: 0x4f89c8,
       transparent: true,
-      opacity: 0.14,
+      opacity: 0.16,
     });
-    rootGroup.add(new THREE.LineSegments(wireGeo, wireMat));
+    rootGroup.add(new THREE.LineSegments(graticuleGeo, graticuleMat));
+    disposables.push(graticuleGeo, graticuleMat);
 
-    // 2. Equatorial & Ecliptic Astrolabe Rings
-    const eqRingGeo = new THREE.TorusGeometry(2.14, 0.008, 12, 128);
+    // Polar axis rod & South/North Celestial Pole markers
+    const axisGeo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(0, -SPHERE_RADIUS - 0.24, 0),
+      new THREE.Vector3(0, SPHERE_RADIUS + 0.24, 0),
+    ]);
+    const axisMat = new THREE.LineBasicMaterial({
+      color: 0x74c5ff,
+      transparent: true,
+      opacity: 0.22,
+    });
+    const axisLine = new THREE.Line(axisGeo, axisMat);
+    rootGroup.add(axisLine);
+    disposables.push(axisGeo, axisMat);
+
+    const scpGeo = new THREE.RingGeometry(0.045, 0.065, 24);
+    const scpMat = new THREE.MeshBasicMaterial({
+      color: 0x74c5ff,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.75,
+    });
+    const scpMarker = new THREE.Mesh(scpGeo, scpMat);
+    scpMarker.position.set(0, -SPHERE_RADIUS - 0.01, 0);
+    scpMarker.rotation.x = Math.PI / 2;
+    rootGroup.add(scpMarker);
+    disposables.push(scpGeo, scpMat);
+
+    // 3. Celestial Equator (Dec = 0°) & Ecliptic (obliquity ε = 23.4393°) Rings
+    const eqRingGeo = new THREE.TorusGeometry(SPHERE_RADIUS + 0.05, 0.007, 12, 144);
     const eqRingMat = new THREE.MeshBasicMaterial({
       color: 0x74c5ff,
       transparent: true,
-      opacity: 0.52,
+      opacity: 0.56,
     });
     const eqRing = new THREE.Mesh(eqRingGeo, eqRingMat);
     eqRing.rotation.x = Math.PI / 2;
     rootGroup.add(eqRing);
+    disposables.push(eqRingGeo, eqRingMat);
 
-    const eclipticGeo = new THREE.TorusGeometry(2.22, 0.007, 12, 128);
+    // Verified mathematically to machine epsilon: rotation.x = π/2 + ε aligns TorusGeometry
+    // with RA 0h (Vernal Equinox) at +X, RA 6h (+23.44°) at -Z, RA 18h (-23.44°) at +Z.
+    const eclipticGeo = new THREE.TorusGeometry(SPHERE_RADIUS + 0.1, 0.0065, 12, 144);
     const eclipticMat = new THREE.MeshBasicMaterial({
       color: 0xf5ba68,
       transparent: true,
-      opacity: 0.42,
+      opacity: 0.48,
     });
     const eclipticRing = new THREE.Mesh(eclipticGeo, eclipticMat);
-    eclipticRing.rotation.x = Math.PI / 2 - 0.409;
+    eclipticRing.rotation.x = Math.PI / 2 + OBLIQUITY_J2000_RAD;
     rootGroup.add(eclipticRing);
+    disposables.push(eclipticGeo, eclipticMat);
 
-    // 3. 3D Starfield Shell (1,800 stars + Milky Way band)
-    const totalStars = 1800;
-    const positions = new Float32Array(totalStars * 3);
-    const colors = new Float32Array(totalStars * 3);
-    const spectralColors = [
-      new THREE.Color(0x9dc7ff),
-      new THREE.Color(0xd8e8ff),
-      new THREE.Color(0xffffff),
-      new THREE.Color(0xffe9c4),
-      new THREE.Color(0xffbe7b),
-    ];
-
-    for (let i = 0; i < totalStars; i++) {
-      const isMilkyWay = i < 750;
-      const radius = isMilkyWay ? 1.55 + Math.random() * 0.45 : 0.7 + Math.random() * 1.3;
-      const theta = Math.random() * Math.PI * 2;
-      const phi = isMilkyWay
-        ? Math.PI / 2 + (Math.random() - 0.5) * 0.34
-        : Math.acos(2 * Math.random() - 1);
-
-      const x = radius * Math.sin(phi) * Math.cos(theta);
-      let y = radius * Math.cos(phi);
-      let z = radius * Math.sin(phi) * Math.sin(theta);
-
-      if (isMilkyWay) {
-        const tilt = 1.08;
-        const y2 = y * Math.cos(tilt) - z * Math.sin(tilt);
-        const z2 = y * Math.sin(tilt) + z * Math.cos(tilt);
-        y = y2;
-        z = z2;
-      }
-
-      positions[i * 3] = x;
-      positions[i * 3 + 1] = y;
-      positions[i * 3 + 2] = z;
-
-      const c = spectralColors[Math.floor(Math.random() * spectralColors.length)];
-      colors[i * 3] = c.r;
-      colors[i * 3 + 1] = c.g;
-      colors[i * 3 + 2] = c.b;
-    }
-
-    const starGeo = new THREE.BufferGeometry();
-    starGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    starGeo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
-    const starMat = new THREE.PointsMaterial({
-      size: 0.038,
-      color: 0xffffff,
-      vertexColors: true,
+    // Subtle Galactic Equator guide curve (b = 0°)
+    const galCurveGeo = buildGalacticPlaneCurve(SPHERE_RADIUS - 0.01);
+    const galCurveMat = new THREE.LineBasicMaterial({
+      color: 0x9ab4ff,
       transparent: true,
-      opacity: 0.92,
+      opacity: 0.14,
+    });
+    rootGroup.add(new THREE.LineSegments(galCurveGeo, galCurveMat));
+    disposables.push(galCurveGeo, galCurveMat);
+
+    // 4. Verified J2000 Starfield + True Galactic Milky Way + Magellanic Clouds
+    const starGeo = buildStarfieldGeometry(SPHERE_RADIUS);
+    const starMat = new THREE.ShaderMaterial({
+      vertexShader: STAR_VERTEX_SHADER,
+      fragmentShader: STAR_FRAGMENT_SHADER,
+      uniforms: {
+        uPixelRatio: { value: dpr },
+        uSizeScale: { value: 1.0 },
+        uNightVision: { value: nightVisionRef.current ? 1.0 : 0.0 },
+        uOpacity: { value: 0.96 },
+      },
+      transparent: true,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
     rootGroup.add(new THREE.Points(starGeo, starMat));
+    disposables.push(starGeo, starMat);
 
-    // 4. Target Beacons (shared geometries)
-    const dotGeo = new THREE.SphereGeometry(0.048, 14, 14);
-    const haloGeo = new THREE.RingGeometry(0.08, 0.105, 28);
+    // 5. All 26 Verified Constellation Stick Figures on the Sphere Surface
+    const constellationLines = CONSTELLATION_FIGURES.map((fig) => {
+      const verts: number[] = [];
+      for (const [aId, bId] of fig.edges) {
+        const a = STAR_BY_ID.get(aId);
+        const b = STAR_BY_ID.get(bId);
+        if (!a || !b) continue;
+        // Subdivide into 3 great-circle segments so lines hug the sphere cleanly
+        const va = raDecToCartesian(a.raDeg, a.decDeg, 1);
+        const vb = raDecToCartesian(b.raDeg, b.decDeg, 1);
+        const v1 = new THREE.Vector3(va.x, va.y, va.z);
+        const v2 = new THREE.Vector3(vb.x, vb.y, vb.z);
+        for (let s = 0; s < 3; s++) {
+          const pA = v1.clone().lerp(v2, s / 3).normalize().multiplyScalar(SPHERE_RADIUS - 0.002);
+          const pB = v1
+            .clone()
+            .lerp(v2, (s + 1) / 3)
+            .normalize()
+            .multiplyScalar(SPHERE_RADIUS - 0.002);
+          verts.push(pA.x, pA.y, pA.z, pB.x, pB.y, pB.z);
+        }
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.Float32BufferAttribute(verts, 3));
+      const mat = new THREE.LineBasicMaterial({
+        color: 0x74c5ff,
+        transparent: true,
+        opacity: fig.hemisphere === "south" ? 0.3 : 0.16,
+      });
+      const segs = new THREE.LineSegments(geo, mat);
+      rootGroup.add(segs);
+      disposables.push(geo, mat);
+      return { id: fig.id, hemisphere: fig.hemisphere, mat };
+    });
 
-    const beacons = SKY_TARGETS.map((t) => {
-      const r = 2.02;
-      const x = r * Math.cos(t.pitch) * Math.sin(t.yaw);
-      const y = r * Math.sin(t.pitch);
-      const z = r * Math.cos(t.pitch) * Math.cos(t.yaw);
+    // 6. Extended Deep-Sky Nebula & Cluster Glows (Omega Centauri, M42, Carina, LMC, SMC, Lagoon)
+    const glowTex = createSoftGlowTexture();
+    disposables.push(glowTex);
+
+    const dsoSprites = DEEP_SKY_OBJECTS.filter((d) => d.type !== "Dark Nebula").map((dso) => {
+      const mat = new THREE.SpriteMaterial({
+        map: glowTex,
+        color: new THREE.Color(dso.colorHex),
+        transparent: true,
+        opacity: dso.type === "Dwarf Galaxy" ? 0.24 : 0.42,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      });
+      const sprite = new THREE.Sprite(mat);
+      const pos = raDecToCartesian(dso.raDeg, dso.decDeg, SPHERE_RADIUS - 0.004);
+      sprite.position.set(pos.x, pos.y, pos.z);
+      const scale = Math.max(0.11, Math.min(0.45, dso.angularRadiusDeg * 0.085));
+      sprite.scale.set(scale, scale * (dso.type === "Dwarf Galaxy" ? 0.65 : 1), 1);
+      rootGroup.add(sprite);
+      disposables.push(mat);
+      return { id: dso.id, baseColor: new THREE.Color(dso.colorHex), mat };
+    });
+
+    // 7. Interactive Target Beacons (including miniature ringed 3D Saturn at its live position!)
+    const dotGeo = new THREE.SphereGeometry(0.036, 16, 16);
+    const haloGeo = new THREE.RingGeometry(0.072, 0.092, 32);
+    const saturnRingGeo = new THREE.RingGeometry(0.052, 0.086, 32);
+    disposables.push(dotGeo, haloGeo, saturnRingGeo);
+
+    interface BeaconEntry {
+      id: string;
+      constellationId?: string;
+      group: THREE.Group;
+      dot: THREE.Mesh;
+      halo: THREE.Mesh;
+      dotMat: THREE.MeshBasicMaterial;
+      haloMat: THREE.MeshBasicMaterial;
+      ringMat?: THREE.MeshBasicMaterial;
+    }
+
+    const beaconDefs: { id: string; raDeg: number; decDeg: number; constellationId?: string }[] = [
+      {
+        id: "crux",
+        raDeg: STATIC_TARGETS.crux.raDeg,
+        decDeg: STATIC_TARGETS.crux.decDeg,
+        constellationId: "crux",
+      },
+      {
+        id: "saturn",
+        raDeg: saturnCoordsRef.current.raDeg,
+        decDeg: saturnCoordsRef.current.decDeg,
+      },
+      {
+        id: "omega",
+        raDeg: STATIC_TARGETS.omega.raDeg,
+        decDeg: STATIC_TARGETS.omega.decDeg,
+        constellationId: "centaurus",
+      },
+      {
+        id: "orion",
+        raDeg: STATIC_TARGETS.orion.raDeg,
+        decDeg: STATIC_TARGETS.orion.decDeg,
+        constellationId: "orion",
+      },
+    ];
+
+    const placeBeacon = (group: THREE.Group, raDeg: number, decDeg: number, r = SPHERE_RADIUS + 0.015) => {
+      const p = raDecToCartesian(raDeg, decDeg, r);
+      group.position.set(p.x, p.y, p.z);
+      group.lookAt(0, 0, 0);
+    };
+
+    const beacons: BeaconEntry[] = beaconDefs.map((b) => {
+      const group = new THREE.Group();
+      placeBeacon(group, b.raDeg, b.decDeg, b.id === "saturn" ? SPHERE_RADIUS + 0.1 : SPHERE_RADIUS + 0.015);
+      rootGroup.add(group);
 
       const dotMat = new THREE.MeshBasicMaterial({ color: 0xf5ba68 });
       const dot = new THREE.Mesh(dotGeo, dotMat);
-      dot.position.set(x, y, z);
-      rootGroup.add(dot);
+      group.add(dot);
+      disposables.push(dotMat);
 
       const haloMat = new THREE.MeshBasicMaterial({
         color: 0x74c5ff,
         side: THREE.DoubleSide,
         transparent: true,
-        opacity: 0.8,
+        opacity: 0.85,
       });
       const halo = new THREE.Mesh(haloGeo, haloMat);
-      halo.position.set(x, y, z);
-      halo.lookAt(0, 0, 0);
-      rootGroup.add(halo);
+      group.add(halo);
+      disposables.push(haloMat);
 
-      return { id: t.id, dot, halo, dotMat, haloMat };
+      let ringMat: THREE.MeshBasicMaterial | undefined;
+      if (b.id === "saturn") {
+        ringMat = new THREE.MeshBasicMaterial({
+          color: 0xf6d598,
+          side: THREE.DoubleSide,
+          transparent: true,
+          opacity: 0.9,
+        });
+        const satRing = new THREE.Mesh(saturnRingGeo, ringMat);
+        satRing.rotation.x = 1.15;
+        satRing.rotation.y = 0.35;
+        group.add(satRing);
+        disposables.push(ringMat);
+      }
+
+      return { id: b.id, constellationId: b.constellationId, group, dot, halo, dotMat, haloMat, ringMat };
     });
 
-    // Pointer drag orbit interaction
+    const saturnBeacon = beacons.find((b) => b.id === "saturn")!;
+
+    // Pointer drag orbit interaction (calibrated for both External Globe and From-Earth Sky View)
     let isDragging = false;
     let lastX = 0;
     let lastY = 0;
-    let currentYaw = targetAnglesRef.current.yaw;
-    let currentPitch = targetAnglesRef.current.pitch;
+    let currentRa = targetSkyRef.current.raRad;
+    let currentDec = targetSkyRef.current.decRad;
+    let currentCamZ = 5.5;
+    let currentFov = 44;
+    let prevMode: ViewMode = viewModeRef.current;
 
     const dom = renderer.domElement;
     const onPointerDown = (e: PointerEvent) => {
@@ -250,12 +684,17 @@ export function CelestialGlobe() {
       const dy = e.clientY - lastY;
       lastX = e.clientX;
       lastY = e.clientY;
-      targetAnglesRef.current.yaw -= dx * 0.008;
-      targetAnglesRef.current.pitch = Math.max(
-        -1.15,
-        Math.min(1.15, targetAnglesRef.current.pitch + dy * 0.008)
+
+      const isSky = viewModeRef.current === "sky";
+      const sensitivity = isSky ? 0.0048 : 0.0075;
+      // Globe mode: dragging right spins front surface right (-RA).
+      // Sky mode: dragging right pulls sky dome right (+RA).
+      targetSkyRef.current.raRad += (isSky ? 1 : -1) * dx * sensitivity;
+      targetSkyRef.current.decRad = Math.max(
+        -1.48, // Allow full inspection down to -85° (South Celestial Pole & Magellanic Clouds)
+        Math.min(1.48, targetSkyRef.current.decRad + dy * sensitivity)
       );
-      pauseAutoRotateUntilRef.current = performance.now() + 3000;
+      pauseAutoRotateUntilRef.current = performance.now() + 4000;
     };
     const onPointerUp = (e: PointerEvent) => {
       isDragging = false;
@@ -273,10 +712,12 @@ export function CelestialGlobe() {
       const w = container.clientWidth;
       const h = container.clientHeight;
       if (!w || !h) return;
+      const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(nextDpr);
       renderer.setSize(w, h);
+      starMat.uniforms.uPixelRatio.value = nextDpr;
     };
     const ro = new ResizeObserver(onResize);
     ro.observe(container);
@@ -287,15 +728,35 @@ export function CelestialGlobe() {
     let isVisible = true;
     let prevNv: boolean | null = null;
     let prevSelectedId: string | null = null;
+    let prevSaturnRa = -999;
 
     const applyTheme = (nv: boolean, activeId: string) => {
       if (nv !== prevNv) {
-        wireMat.color.setHex(nv ? 0xa82420 : 0x4f89c8);
+        coreMat.color.setHex(nv ? 0x0b0202 : 0x030714);
+        graticuleMat.color.setHex(nv ? 0xa82420 : 0x4f89c8);
+        axisMat.color.setHex(nv ? 0xff5246 : 0x74c5ff);
+        scpMat.color.setHex(nv ? 0xff5246 : 0x74c5ff);
         eqRingMat.color.setHex(nv ? 0xff5246 : 0x74c5ff);
         eclipticMat.color.setHex(nv ? 0xff7b66 : 0xf5ba68);
-        starMat.color.setHex(nv ? 0xff4a40 : 0xffffff);
+        galCurveMat.color.setHex(nv ? 0xc0322b : 0x9ab4ff);
+        starMat.uniforms.uNightVision.value = nv ? 1.0 : 0.0;
+        for (const d of dsoSprites) {
+          d.mat.color.set(nv ? 0xff4e42 : d.baseColor);
+        }
       }
+
       if (nv !== prevNv || activeId !== prevSelectedId) {
+        const activeBeacon = beacons.find((b) => b.id === activeId);
+        const activeConstId = activeBeacon?.constellationId;
+
+        for (const line of constellationLines) {
+          const isHighlighted = line.id === activeConstId;
+          line.mat.color.setHex(
+            nv ? (isHighlighted ? 0xff8a7a : 0xcc3b32) : isHighlighted ? 0x9ad8ff : 0x62a8df
+          );
+          line.mat.opacity = isHighlighted ? 0.85 : line.hemisphere === "south" ? 0.28 : 0.14;
+        }
+
         for (const b of beacons) {
           const isActive = b.id === activeId;
           b.dotMat.color.setHex(
@@ -303,7 +764,10 @@ export function CelestialGlobe() {
           );
           b.haloMat.color.setHex(nv ? 0xff5246 : isActive ? 0x74c5ff : 0x4a6486);
           b.haloMat.opacity = isActive ? 0.95 : 0.3;
-          b.dot.scale.setScalar(isActive ? 1.45 : 0.85);
+          b.dot.scale.setScalar(isActive ? 1.35 : 0.85);
+          if (b.ringMat) {
+            b.ringMat.color.setHex(nv ? 0xff7c6a : 0xf6d598);
+          }
           if (!isActive) b.halo.scale.setScalar(0.85);
         }
         prevNv = nv;
@@ -315,23 +779,71 @@ export function CelestialGlobe() {
       const dtSec = Math.min((now - lastNow) / 1000, 0.1);
       lastNow = now;
 
-      if (!isDragging && !prefersReducedMotion && now > pauseAutoRotateUntilRef.current) {
-        targetAnglesRef.current.yaw += 0.072 * dtSec;
+      // Keep Saturn beacon synchronized if ephemeris date updated after mount
+      if (Math.abs(saturnCoordsRef.current.raDeg - prevSaturnRa) > 1e-4) {
+        prevSaturnRa = saturnCoordsRef.current.raDeg;
+        placeBeacon(
+          saturnBeacon.group,
+          saturnCoordsRef.current.raDeg,
+          saturnCoordsRef.current.decDeg,
+          SPHERE_RADIUS + 0.1
+        );
       }
 
-      const damp = 1 - Math.exp(-4.5 * dtSec);
-      currentYaw += (targetAnglesRef.current.yaw - currentYaw) * damp;
-      currentPitch += (targetAnglesRef.current.pitch - currentPitch) * damp;
+      const isSky = viewModeRef.current === "sky";
 
-      rootGroup.rotation.y = -currentYaw;
-      rootGroup.rotation.x = currentPitch;
+      // Clean optical transition when toggling between External Globe and From-Earth Sky View
+      if (viewModeRef.current !== prevMode) {
+        prevMode = viewModeRef.current;
+        currentCamZ = isSky ? 0.01 : 6.2;
+        currentFov = isSky ? 68 : 44;
+        camera.position.z = currentCamZ;
+        camera.fov = currentFov;
+        camera.updateProjectionMatrix();
+      }
+
+      if (!isDragging && !prefersReducedMotion && now > pauseAutoRotateUntilRef.current) {
+        // Gentle sidereal rotation in globe mode; slower sky drift in geocentric sky view
+        targetSkyRef.current.raRad += (isSky ? 0.024 : 0.06) * dtSec;
+      }
+
+      const damp = 1 - Math.exp(-5.0 * dtSec);
+      currentRa += (targetSkyRef.current.raRad - currentRa) * damp;
+      currentDec += (targetSkyRef.current.decRad - currentDec) * damp;
+
+      const goalCamZ = isSky ? 0.01 : 5.5;
+      const goalFov = isSky ? 56 : 44;
+      currentCamZ += (goalCamZ - currentCamZ) * damp;
+      currentFov += (goalFov - currentFov) * damp;
+      camera.position.z = currentCamZ;
+      if (Math.abs(camera.fov - currentFov) > 0.05) {
+        camera.fov = currentFov;
+        camera.updateProjectionMatrix();
+      }
+
+      // Hide inner opaque occlusion core and polar rod inside Geocentric Sky View
+      coreMesh.visible = !isSky;
+      coreMat.opacity = isSky ? 0 : 0.78;
+      axisLine.visible = !isSky;
+      starMat.uniforms.uSizeScale.value = isSky ? 0.74 : 1.0;
+
+      // Exact Euler rotation (order "XYZ": Ry first, Rx second):
+      //   Globe mode (external, target on +Z): Ry(-π/2 - RA), Rx(+Dec)
+      //   Sky mode (geocentric, target on -Z): Ry(+π/2 - RA), Rx(-Dec)
+      if (isSky) {
+        rootGroup.rotation.y = Math.PI / 2 - currentRa;
+        rootGroup.rotation.x = -currentDec;
+      } else {
+        rootGroup.rotation.y = -Math.PI / 2 - currentRa;
+        rootGroup.rotation.x = currentDec;
+      }
 
       applyTheme(nightVisionRef.current, selectedIdRef.current);
 
-      const pulse = prefersReducedMotion ? 1 : 1 + 0.18 * Math.sin(now * 0.004);
+      const pulse = prefersReducedMotion ? 1 : 1 + 0.16 * Math.sin(now * 0.004);
       for (const b of beacons) {
         if (b.id === selectedIdRef.current) {
-          b.halo.scale.setScalar(1.55 * pulse);
+          b.halo.scale.setScalar(1.45 * pulse);
         }
       }
 
@@ -379,21 +891,7 @@ export function CelestialGlobe() {
       dom.removeEventListener("pointermove", onPointerMove);
       dom.removeEventListener("pointerup", onPointerUp);
       dom.removeEventListener("pointercancel", onPointerUp);
-      sphereGeo.dispose();
-      wireGeo.dispose();
-      wireMat.dispose();
-      eqRingGeo.dispose();
-      eqRingMat.dispose();
-      eclipticGeo.dispose();
-      eclipticMat.dispose();
-      starGeo.dispose();
-      starMat.dispose();
-      dotGeo.dispose();
-      haloGeo.dispose();
-      beacons.forEach((b) => {
-        b.dotMat.dispose();
-        b.haloMat.dispose();
-      });
+      disposables.forEach((d) => d.dispose());
       renderer.dispose();
       if (dom.parentNode === container) {
         container.removeChild(dom);
@@ -415,7 +913,7 @@ export function CelestialGlobe() {
             ref={mountRef}
             role="img"
             className="h-full w-full touch-none cursor-grab active:cursor-grabbing"
-            aria-label="Interactive 3D Southern Hemisphere Celestial Sphere"
+            aria-label="Interactive J2000 3D Celestial Sphere with verified Southern Hemisphere constellations and live Saturn ephemeris"
           />
           {webglUnavailable ? (
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
@@ -427,10 +925,65 @@ export function CelestialGlobe() {
               </p>
             </div>
           ) : (
-            <div className="pointer-events-none absolute top-4 left-4 inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-border/80 bg-background/75 px-3 py-1 font-mono text-[10px] tracking-[0.16em] text-muted uppercase backdrop-blur-md">
-              <Move3d className="h-3.5 w-3.5 shrink-0 text-accent" />
-              Drag to rotate
-            </div>
+            <>
+              <div className="pointer-events-none absolute top-4 left-4 inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-border/80 bg-background/75 px-3 py-1 font-mono text-[10px] tracking-[0.16em] text-muted uppercase backdrop-blur-md">
+                <Move3d className="h-3.5 w-3.5 shrink-0 text-accent" />
+                Drag to rotate
+              </div>
+
+              {/* View Mode Switch: External Celestial Globe vs Geocentric Sky View (From Earth) */}
+              <div
+                role="group"
+                aria-label="Celestial sphere perspective"
+                className="absolute top-4 right-4 inline-flex items-center rounded-full border border-border/80 bg-background/80 p-0.5 font-mono text-[10px] backdrop-blur-md"
+              >
+                <button
+                  type="button"
+                  aria-pressed={viewMode === "globe"}
+                  onClick={() => setViewMode("globe")}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 tracking-[0.12em] uppercase transition-colors ${
+                    viewMode === "globe"
+                      ? "bg-accent/20 text-accent"
+                      : "text-muted hover:text-foreground"
+                  }`}
+                >
+                  <Globe className="h-3 w-3 shrink-0" />
+                  Globe
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={viewMode === "sky"}
+                  onClick={() => setViewMode("sky")}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 tracking-[0.12em] uppercase transition-colors ${
+                    viewMode === "sky"
+                      ? "bg-accent/20 text-accent"
+                      : "text-muted hover:text-foreground"
+                  }`}
+                >
+                  <Eye className="h-3 w-3 shrink-0" />
+                  Sky View
+                </button>
+              </div>
+
+              {/* Astronomical Reference HUD */}
+              <div className="pointer-events-none absolute right-4 bottom-3.5 left-4 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] tracking-[0.12em] text-muted">
+                <div className="inline-flex items-center gap-3 rounded-full border border-border/70 bg-background/75 px-3 py-1 backdrop-blur-md">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+                    Equator 0°
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-1.5 w-1.5 rounded-full bg-accent-warm" />
+                    Ecliptic 23.4°
+                  </span>
+                </div>
+                <div className="hidden rounded-full border border-border/70 bg-background/75 px-3 py-1 uppercase backdrop-blur-md sm:inline-flex">
+                  {viewMode === "sky"
+                    ? "Geocentric · From Earth (E ←)"
+                    : "External Globe · J2000 (E →)"}
+                </div>
+              </div>
+            </>
           )}
         </div>
 
@@ -438,17 +991,18 @@ export function CelestialGlobe() {
           <div>
             <div className="flex items-center gap-2 font-mono text-xs tracking-[0.18em] text-accent uppercase">
               <Compass className="h-4 w-4 shrink-0" />
-              Southern Sky Targets
+              J2000 Southern Sky Targets
             </div>
             <h3 className="mt-2.5 font-serif text-3xl tracking-tight text-foreground sm:text-4xl">
               What You&apos;ll Observe
             </h3>
             <p className="mt-2.5 text-sm leading-relaxed text-muted">
-              Select a target to slew the 3D celestial sphere and preview objects viewed through our telescopes.
+              Select a target to slew the J2000 celestial sphere to its true equatorial coordinates,
+              or switch to Sky View to look outward from Earth.
             </p>
 
             <div className="mt-6 grid grid-cols-2 gap-2.5">
-              {SKY_TARGETS.map((target) => {
+              {targets.map((target) => {
                 const active = target.id === selectedTarget.id;
                 return (
                   <button
@@ -476,20 +1030,29 @@ export function CelestialGlobe() {
 
           <div className="mt-6 rounded-2xl border border-border/80 bg-background/65 p-4">
             <div className="flex items-start justify-between gap-2">
-              <div>
+              <div className="min-w-0">
                 <span className="flex items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-foreground">
                   <Sparkles className="h-3.5 w-3.5 shrink-0 text-accent-warm" />
                   {selectedTarget.name}
                 </span>
-                <div className="mt-0.5 font-mono text-[11px] text-accent">
+                <div className="mt-0.5 truncate font-mono text-[11px] text-accent">
                   {selectedTarget.designation}
                 </div>
               </div>
-              <span className="whitespace-nowrap font-mono text-xs tabular-nums text-accent-warm">
+              <span className="shrink-0 whitespace-nowrap font-mono text-xs tabular-nums text-accent-warm">
                 {selectedTarget.distance}
               </span>
             </div>
-            <p className="mt-2.5 text-xs leading-relaxed text-muted">{selectedTarget.note}</p>
+
+            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border/50 pt-2 font-mono text-[10px] tabular-nums text-muted">
+              <span>RA {formatRA(selectedTarget.raDeg)}</span>
+              <span aria-hidden="true">·</span>
+              <span>Dec {formatDec(selectedTarget.decDeg)}</span>
+              <span aria-hidden="true">·</span>
+              <span>Epoch J2000</span>
+            </div>
+
+            <p className="mt-2 text-xs leading-relaxed text-muted">{selectedTarget.note}</p>
           </div>
         </div>
       </div>
