@@ -1,69 +1,37 @@
-"use client";
-
-import { Suspense, useState } from "react";
-import { useSearchParams } from "next/navigation";
 import Script from "next/script";
 import { ExternalLink, Mail, MessageCircle } from "lucide-react";
 import flindersContent from "@/content/flinders.json";
 import siteContent from "@/content/site.json";
 
 interface RezdyCatalog {
-  id: string;
   label: string;
   iframeUrl: string;
   directUrl: string;
 }
 
-function RezdyBookingContent({
-  catalogs,
-  urlCatalog = null,
+export function RezdyBookingWidget({
+  catalog = flindersContent.rezdy.defaultCatalog,
+  heading,
 }: {
-  catalogs: RezdyCatalog[];
-  urlCatalog?: string | null;
+  catalog?: RezdyCatalog;
+  heading?: string;
 }) {
-  const defaultId = catalogs.find((c) => c.id === urlCatalog)?.id ?? catalogs[0].id;
-  const [selection, setSelection] = useState<{ forUrl: string | null; id: string } | null>(
-    null
-  );
-  const activeId =
-    selection && selection.forUrl === urlCatalog ? selection.id : defaultId;
-  const current = catalogs.find((c) => c.id === activeId) ?? catalogs[0];
-
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <Script
         src={flindersContent.rezdy.pluginScript}
         strategy="afterInteractive"
       />
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        {catalogs.length > 1 ? (
-          <div className="flex flex-wrap items-center gap-2">
-            {catalogs.map((cat) => {
-              const active = cat.id === current.id;
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setSelection({ forUrl: urlCatalog, id: cat.id })}
-                  className={`whitespace-nowrap rounded-full border px-4 py-2 text-xs font-medium transition-all ${
-                    active
-                      ? "border-accent bg-accent font-semibold text-background"
-                      : "border-border bg-white/[0.03] text-foreground/80 hover:border-border-strong hover:text-foreground"
-                  }`}
-                >
-                  {cat.label}
-                </button>
-              );
-            })}
-          </div>
-        ) : (
-          <h2 className="font-serif text-3xl text-foreground">{current.label}</h2>
-        )}
+      <div
+        className={`flex flex-wrap items-center gap-3 ${
+          heading ? "justify-between" : "justify-end"
+        }`}
+      >
+        {heading && <h2 className="font-serif text-3xl text-foreground">{heading}</h2>}
 
         <a
-          href={current.directUrl}
+          href={catalog.directUrl}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-1.5 whitespace-nowrap font-mono text-xs text-accent hover:underline"
@@ -76,9 +44,8 @@ function RezdyBookingContent({
       <div className="observatory-panel overflow-hidden rounded-3xl p-2">
         <div className="overflow-hidden rounded-2xl bg-white">
           <iframe
-            key={current.iframeUrl}
-            title={`Stellar Science Online Booking — ${current.label}`}
-            src={current.iframeUrl}
+            title={`Stellar Science Online Booking — ${catalog.label}`}
+            src={catalog.iframeUrl}
             className="rezdy block min-h-[820px] w-full border-0"
             allow="payment"
           />
@@ -111,31 +78,5 @@ function RezdyBookingContent({
         </div>
       </div>
     </div>
-  );
-}
-
-function MultiCatalogRezdyBooking({ catalogs }: { catalogs: RezdyCatalog[] }) {
-  const searchParams = useSearchParams();
-  return (
-    <RezdyBookingContent
-      catalogs={catalogs}
-      urlCatalog={searchParams.get("catalog")}
-    />
-  );
-}
-
-export function RezdyBookingWidget({
-  catalogs = flindersContent.rezdy.catalogs,
-}: {
-  catalogs?: RezdyCatalog[];
-}) {
-  if (catalogs.length <= 1) {
-    return <RezdyBookingContent catalogs={catalogs} />;
-  }
-
-  return (
-    <Suspense fallback={<div className="min-h-[880px]" />}>
-      <MultiCatalogRezdyBooking catalogs={catalogs} />
-    </Suspense>
   );
 }

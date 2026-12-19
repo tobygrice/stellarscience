@@ -6,10 +6,12 @@ Static marketing copy, headings, navigation, and legal terms live directly in th
 
 ## Quick Common Edits
 
-### 1. Opening or Closing for Summer (1-line toggle)
-Open **`content/site.json`** and find `"seasonalNotice"`:
-- Set `"active": false` to hide the `CLOSED FOR SUMMER` banner across the entire site.
-- Set `"active": true` and update `"message"` when closing for summer.
+### 1. Opening or Closing for Summer (1-line toggle & single return date)
+Open **`content/site.json`** and find `"summerClosure"`:
+- Set `"isClosed": false` to reopen across the entire site (hides all `CLOSED FOR SUMMER` banners, restores the live Rezdy booking iframe on `/book-online` and `/untamed-escapes`, and shows the regular seasonal schedule on `/flinders-stargazing`).
+- Set `"isClosed": true` when closing for summer (shows the shared closure banner, replaces `/book-online` with the closed-for-summer page without the Rezdy iframe, and hides the Untamed Explorers booking iframe).
+- Update `"returnDate"` (for example `"5th March 2027"`) to change the reopening date everywhere automatically — it is inserted wherever `{returnDate}` appears in `"message"` and used across `/book-online`, `/flinders-stargazing`, and `/untamed-escapes`.
+- Update `"heading"` or `"message"` once to update the closure text everywhere it appears.
 
 ### 2. Updating Phone Number, Email, or Social Links
 Open **`content/site.json`** and update `"contact"` or `"social"`. Changes apply automatically to the footer, booking links, camp builder, and contact page.
@@ -23,7 +25,7 @@ Open **`content/site.json`** and update `"contact"` or `"social"`. Changes apply
 ### 4. Updating Flinders Stargazing Dates, Packages, or Rezdy Booking Links
 Open **`content/flinders.json`**:
 - `"seasonalSchedule"` — update the seasonal viewing window label and dates note.
-- `"rezdy"` — update live Rezdy catalog iframe URLs (`Willow Springs`, `All Tours`, `Untamed Explorers`).
+- `"rezdy"` — update live Rezdy catalog iframe URLs (`defaultCatalog` for `/book-online`, `untamedCatalog` for `/untamed-escapes`).
 - `"packages"` — update package pricing, durations, start times, inclusions, or descriptions.
 
 ### 5. Adding or Updating a Monthly Constellation PDF
@@ -38,7 +40,7 @@ Open **`content/flinders.json`**:
 
 | File | Controls |
 | --- | --- |
-| `content/site.json` | Summer closure banner toggle, global contact info, social links |
+| `content/site.json` | Summer closure toggle (`isClosed`), return date (`returnDate`), shared closure message, global contact info, social links |
 | `content/gallery.json` | Main Photo Gallery photos & Untamed Escapes expedition sessions |
 | `content/flinders.json` | Seasonal viewing dates, Flinders tour packages & pricing, Rezdy booking catalogs |
 | `content/constellations.json` | Monthly Constellation star charts & downloadable PDF guides |

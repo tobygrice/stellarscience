@@ -4,6 +4,12 @@ import Image from "next/image";
 import { ArrowRight, ExternalLink } from "lucide-react";
 import flindersContent from "@/content/flinders.json";
 import { getImageFitClass } from "@/lib/image-fit";
+import {
+  isClosedForSummer,
+  summerClosureHeading,
+  summerClosureMessage,
+  summerReturnDate,
+} from "@/lib/summer-closure";
 import { PageHero } from "@/components/page-hero";
 import { SeasonalBanner } from "@/components/seasonal-banner";
 import { SpotlightCard } from "@/components/spotlight-card";
@@ -165,21 +171,26 @@ export default function FlindersStargazingPage() {
         <SpotlightCard className="p-7 sm:p-10">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
             <div className="space-y-4 lg:col-span-7">
-              <div className="font-mono text-xs tracking-[0.2em] text-accent uppercase">
-                {seasonalSchedule.label}
+              <div
+                className={`font-mono text-xs tracking-[0.2em] uppercase ${
+                  isClosedForSummer ? "text-accent-warm" : "text-accent"
+                }`}
+              >
+                {isClosedForSummer
+                  ? `${summerClosureHeading} · Returning ${summerReturnDate}`
+                  : seasonalSchedule.label}
               </div>
               <h2 className="font-serif text-3xl text-foreground sm:text-4xl">
                 Experience the wonders of the universe under a sky bursting with stars in the
                 Flinders Ranges.
               </h2>
               <p className="text-sm leading-relaxed text-muted sm:text-base">
-                {seasonalSchedule.datesNote}
+                {isClosedForSummer ? summerClosureMessage : seasonalSchedule.datesNote}
               </p>
               <p className="text-sm leading-relaxed text-muted sm:text-base">
-                Until then come and immerse yourself in the inky blackness of the Flinders Ranges,
-                one of the darkest places easily accessible by car in Australia. With virtually no
-                light pollution, the Flinders Ranges offers unparalleled views of the Milky Way,
-                galaxies, nebulae, and countless stars.
+                {isClosedForSummer
+                  ? "Come and immerse yourself in the inky blackness of the Flinders Ranges, one of the darkest places easily accessible by car in Australia. With virtually no light pollution, the Flinders Ranges offers unparalleled views of the Milky Way, galaxies, nebulae, and countless stars."
+                  : "Until then come and immerse yourself in the inky blackness of the Flinders Ranges, one of the darkest places easily accessible by car in Australia. With virtually no light pollution, the Flinders Ranges offers unparalleled views of the Milky Way, galaxies, nebulae, and countless stars."}
               </p>
               <p className="text-sm leading-relaxed text-muted sm:text-base">
                 Join us for a guided astronomy tour led by experienced expert who will help you

@@ -5,20 +5,11 @@
   },
   "rezdy": {
     "pluginScript": "https://stellarscience.rezdy.com/pluginJs",
-    "catalogs": [
-      {
-        "id": "willow-springs",
-        "label": "Willow Springs Stargazing",
-        "iframeUrl": "https://stellarscience.rezdy.com/catalog/576258/willow-springs?iframe=true",
-        "directUrl": "https://stellarscience.rezdy.com/catalog/576258/willow-springs"
-      },
-      {
-        "id": "tours",
-        "label": "All Stargazing Tours",
-        "iframeUrl": "https://stellarscience.rezdy.com/catalog/574599/tours?iframe=true",
-        "directUrl": "https://stellarscience.rezdy.com/catalog/574599/tours"
-      }
-    ],
+    "defaultCatalog": {
+      "label": "Willow Springs Stargazing",
+      "iframeUrl": "https://stellarscience.rezdy.com/catalog/576258/willow-springs?iframe=true",
+      "directUrl": "https://stellarscience.rezdy.com/catalog/576258/willow-springs"
+    },
     "untamedCatalog": {
       "label": "Untamed Explorers Bookings",
       "iframeUrl": "https://stellarscience.rezdy.com/catalog/628203/untamed-explorers?iframe=true",

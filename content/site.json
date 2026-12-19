@@ -1,8 +1,9 @@
 {
-  "seasonalNotice": {
-    "active": true,
+  "summerClosure": {
+    "isClosed": false,
+    "returnDate": "5th March 2027",
     "heading": "CLOSED FOR SUMMER",
-    "message": "Sorry, we are closed for the summer months. We will return when the nights are longer and the days are cooler. We return on the 5th March 2027. Looking forward to seeing you then!"
+    "message": "Sorry, we are closed for the summer months. We will return when the nights are longer and the days are cooler. Looking forward to seeing you then!"
   },
   "contact": {
     "phoneDisplay": "+61 429 720 066",

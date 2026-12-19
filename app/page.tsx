@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, ChevronDown, Compass, Quote, Telescope } from "lucide-react";
-import siteContent from "@/content/site.json";
 import { SeasonalBanner } from "@/components/seasonal-banner";
 import { SpotlightCard } from "@/components/spotlight-card";
 import { BortleSkySlider } from "@/components/bortle-sky-slider";
@@ -189,11 +188,7 @@ export default function HomePage() {
             </Link>
           </div>
 
-          {siteContent.seasonalNotice.active && (
-            <div className="mt-7 flex w-full justify-center sm:mt-8">
-              <SeasonalBanner variant="compact" />
-            </div>
-          )}
+          <SeasonalBanner variant="compact" className="mt-7 sm:mt-8" />
         </div>
 
         {/* Bottom Observatory Hairline Strip & Scroll Cue */}
