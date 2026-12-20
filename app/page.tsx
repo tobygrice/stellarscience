@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, ChevronDown, Compass, Quote, Telescope } from "lucide-react";
+import { ArrowRight, Compass, Quote, Telescope } from "lucide-react";
 import { SeasonalBanner } from "@/components/seasonal-banner";
+import { HeroSkyStage } from "@/components/hero-sky-stage";
 import { SpotlightCard } from "@/components/spotlight-card";
 import { BortleSkySlider } from "@/components/bortle-sky-slider";
 import { CelestialGlobe } from "@/components/celestial-globe";
@@ -107,114 +108,8 @@ const ABOUT_PILLARS = [
 export default function HomePage() {
   return (
     <div>
-      {/* Full-Viewport Hero — keeps everything below cleanly off-screen on initial load */}
-      <section className="relative isolate -mt-[65px] flex min-h-svh flex-col justify-between overflow-hidden pt-[65px]">
-        {/* Atmospheric Milky Way & Flinders Horizon Backdrop */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
-          <Image
-            src="/images/hero-night-sky.jpg"
-            alt=""
-            fill
-            preload
-            fetchPriority="high"
-            sizes="100vw"
-            className="object-cover object-[50%_76%] opacity-85"
-          />
-
-          {/* Top blend for seamless transparent navbar */}
-          <div className="absolute inset-x-0 top-0 h-44 bg-linear-to-b from-background/85 via-background/35 to-transparent" />
-
-          {/* Subtle center radial cradle for razor-sharp typography without hiding the Milky Way */}
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "radial-gradient(ellipse 66% 52% at 50% 48%, color-mix(in srgb, var(--cosmos-bg) 72%, transparent) 0%, color-mix(in srgb, var(--cosmos-bg) 34%, transparent) 58%, transparent 100%)",
-            }}
-          />
-
-          {/* Delicate upper starlight halo */}
-          <div
-            className="absolute inset-0 opacity-60"
-            style={{
-              background:
-                "radial-gradient(ellipse 48% 32% at 50% 18%, var(--cosmos-glow), transparent 72%)",
-            }}
-          />
-
-          {/* Seamless bottom dissolve into deep cosmic canvas */}
-          <div className="absolute inset-x-0 bottom-0 h-52 bg-linear-to-t from-background via-background/72 to-transparent sm:h-60" />
-        </div>
-
-        {/* Centered Editorial Title Card (optically lifted to leave the Flinders horizon clear) */}
-        <div className="relative z-10 mx-auto flex w-full max-w-5xl flex-1 flex-col items-center justify-center px-4 pt-8 pb-14 text-center sm:px-6 sm:pt-10 sm:pb-20 lg:px-8">
-          <div className="flex items-center justify-center gap-3.5">
-            <span
-              aria-hidden="true"
-              className="hidden h-px w-9 bg-linear-to-r from-transparent to-accent/65 sm:block"
-            />
-            <span className="font-mono text-[11px] tracking-[0.2em] text-accent uppercase drop-shadow-[0_1px_12px_rgba(0,0,0,0.85)] sm:text-xs sm:tracking-[0.22em]">
-              Flinders Ranges &amp; South Australia · Bortle Class 1 Dark Skies
-            </span>
-            <span
-              aria-hidden="true"
-              className="hidden h-px w-9 bg-linear-to-l from-transparent to-accent/65 sm:block"
-            />
-          </div>
-
-          <h1 className="mt-5 max-w-4xl text-balance font-serif text-5xl leading-[0.98] tracking-[-0.015em] text-foreground drop-shadow-[0_6px_32px_rgba(0,0,0,0.65)] sm:text-7xl lg:text-[5.75rem] xl:text-[6.5rem]">
-            Stargazing and Science
-          </h1>
-
-          <p className="mt-5 max-w-xl text-balance text-base leading-relaxed text-foreground/85 sm:mt-6 sm:text-lg lg:text-xl">
-            Stellar Science offers an amazing experience observing the night sky and science
-            experiences on camps.
-          </p>
-
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5 sm:mt-9">
-            <Link
-              href="/flinders-stargazing"
-              className="group inline-flex items-center gap-2.5 whitespace-nowrap rounded-full bg-accent px-7 py-3.5 text-sm font-semibold text-background shadow-[0_0_32px_var(--cosmos-glow)] transition-all duration-200 hover:brightness-110"
-            >
-              Explore Flinders Stargazing
-              <ArrowRight className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" />
-            </Link>
-
-            <Link
-              href="/services"
-              className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-border-strong/75 bg-background/45 px-7 py-3.5 text-sm font-semibold text-foreground backdrop-blur-md transition-all duration-200 hover:border-accent hover:bg-background/70 hover:text-accent"
-            >
-              School &amp; Camp Programmes
-            </Link>
-          </div>
-
-          <SeasonalBanner variant="compact" className="mt-7 sm:mt-8" />
-        </div>
-
-        {/* Bottom Observatory Hairline Strip & Scroll Cue */}
-        <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pb-6 sm:px-6 sm:pb-7 lg:px-8">
-          <div className="grid grid-cols-1 items-center gap-3 border-t border-border/55 pt-5 md:grid-cols-3">
-            <div className="hidden items-center gap-2 font-mono text-[11px] tracking-[0.16em] text-muted uppercase md:flex">
-              <span className="h-1.5 w-1.5 rounded-full bg-accent/80" />
-              <span>Skytrek Willow Springs · Flinders Ranges</span>
-            </div>
-
-            <div className="flex justify-center">
-              <a
-                href="#flinders-stargazing"
-                className="group inline-flex items-center gap-2 rounded-full px-3 py-1 font-mono text-[11px] tracking-[0.2em] text-foreground/75 uppercase transition-colors hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-              >
-                <span>Scroll to explore</span>
-                <ChevronDown className="animate-scroll-cue h-3.5 w-3.5 text-accent" />
-              </a>
-            </div>
-
-            <div className="hidden justify-end font-mono text-[11px] tracking-[0.16em] text-muted uppercase md:flex">
-              <span>10&quot; Telescopes · Schools &amp; Camps</span>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* Interactive Full-Viewport Constellations Hero */}
+      <HeroSkyStage seasonalBanner={<SeasonalBanner variant="compact" className="mt-4" />} />
 
       {/* Flinders Stargazing Highlight + Light Pollution Comparison */}
       <section

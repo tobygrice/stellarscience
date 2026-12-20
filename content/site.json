@@ -1,6 +1,6 @@
 {
   "summerClosure": {
-    "isClosed": true,
+    "isClosed": false,
     "returnDate": "5th March 2027",
     "heading": "CLOSED FOR SUMMER",
     "message": "Sorry, we are closed for the summer months. We will return on the {returnDate}, when the nights are longer and the days are cooler. Looking forward to seeing you then!"
